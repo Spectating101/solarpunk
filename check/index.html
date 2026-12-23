@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check a solar file | SolarPunk</title>
+<meta name="description" content="Screen a solar generation CSV in your browser. Nothing is uploaded.">
+<link rel="stylesheet" href="../site.css">
+<style>
+main { padding-block: 28px 80px; }
+h1 { margin-bottom: 16px; }
+.drop { margin: 28px 0; padding: 26px; background: var(--wash); border: 2px dashed #8b8f92; }
+.drop.over { border-color: var(--ink); background: #fdf1d3; }
+.drop label { display: block; font-weight: 650; margin-bottom: 8px; }
+input, select { font: inherit; min-height: 44px; max-width: 100%; }
+input[type=number], select { padding: 6px 10px; border: 1.5px solid #7b8187; border-radius: 4px; background: #fff; color: var(--ink); width: 100%; }
+input::file-selector-button { font: inherit; font-weight: 650; min-height: 44px; margin-right: 14px; padding: 0 18px; border: 0; border-radius: 4px; background: var(--ink); color: #fff; cursor: pointer; }
+details { margin: 0 0 24px; } summary { cursor: pointer; font-weight: 650; min-height: 44px; display: flex; align-items: center; text-decoration: underline; text-decoration-color: var(--sun); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin: 14px 0 18px; } .fields label { display: grid; gap: 4px; font-size: .95rem; }
+.scroll { overflow-x: auto; } table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+caption { text-align: left; font-size: 1.3rem; font-weight: 700; padding-bottom: 12px; }
+th, td { padding: 12px 16px 12px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); } th { border-bottom: 2px solid var(--ink); } td:last-child { min-width: 300px; font-size: .92rem; color: var(--soft); }
+td p { margin: 0 0 4px; } td p:first-child { color: var(--ink); font-size: 1rem; } td:first-child { white-space: nowrap; }
+.pass { color: var(--good); font-weight: 750; } .hold { color: var(--bad); font-weight: 750; } #error { color: var(--bad); white-space: pre-wrap; }
+h2 { font-size: 1.6rem; margin: 48px 0 14px; }
+</style>
+</head>
+<body>
+<header class="wrap top"><a class="brand" href="../index.html">SolarPunk</a><nav aria-label="Site"><a href="../index.html#simulator">Simulator</a><a href="../index.html#papers">Papers</a><a href="../index.html#contact">Contact</a></nav></header>
+<main class="wrap">
+<h1>Check a solar file</h1>
+<p>Drop in generation readings and see which sites need a closer look, and why. It runs in this browser and nothing is uploaded.</p>
+<section class="drop" id="drop" aria-label="CSV drop area">
+<label for="file">Drop a CSV here, or choose one</label><input id="file" type="file" accept=".csv,text/csv">
+<p class="small" style="margin-top:14px">Columns: <code>timestamp,site,kwh</code>, or one column per site. Timestamps mark the start of each interval and need <code>Z</code> or a UTC offset. Leave missing readings out; do not enter zero.</p>
+<div class="row" style="margin-top:18px"><button id="example" class="btn alt">Load the example</button><a class="btn alt" href="example.csv" download>Download the example</a></div>
+</section>
+<details id="context"><summary>Location, size and units for your file</summary>
+<p class="small">These apply to every site. If sites differ, add <code>lat,lon,capacity_kw,utc_offset_hours</code> columns instead. A check that lacks this information does not run.</p>
+<div class="fields">
+<label>Latitude<input id="lat" type="number" min="-90" max="90" step="any"></label>
+<label>Longitude<input id="lon" type="number" min="-180" max="180" step="any"></label>
+<label>Capacity (kW)<input id="capacity_kw" type="number" min="0" step="any"></label>
+<label>UTC offset (hours)<input id="utc_offset_hours" type="number" min="-14" max="14" step="any"></label>
+<label>Unit<select id="unit"><option value="">kWh, or as the header says</option><option value="kw">kW average power</option></select></label>
+<label>Interval (minutes, for kW)<input id="interval" type="number" min="0" step="any"></label>
+</div><button id="rerun" class="btn">Check again</button></details>
+<p id="source" class="small"></p><p id="error" role="alert"></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Results"><table><caption id="summary" aria-live="polite">Loading example…</caption><thead><tr><th scope="col">Site</th><th scope="col">Result</th><th scope="col">kWh</th><th scope="col">Why</th></tr></thead><tbody id="results"></tbody></table></div>
+<div class="row" style="margin-top:22px"><button id="download" class="btn" disabled>Download the report</button></div>
+<h2>Reading the result</h2>
+<p><strong>PASS</strong> means the checks that ran found no reason to hold the file. It does not prove the site exists or the numbers are true: 99% of the sites we invented pass checks like these.</p>
+<p><strong>HOLD</strong> means look at the source first. It is not a finding of fraud. A single missing interval is enough to hold a site.</p>
+<p class="small">Comparing a site with its neighbours needs at least 10 others nearby with complete data. The weather comparison does not run in the browser. Inflating readings by 25% can slip through. The example is 12 fictional sites over four days near Sydney, with one copied day and one site producing at midnight planted in it.</p>
+</main>
+<footer><div class="wrap">Research software. It does not certify meters or authorise payment.</div></footer>
+<script src="engine.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const contextKeys = ['lat', 'lon', 'capacity_kw', 'utc_offset_hours'];
+  let csv = '', name = '', report = null, selectionRevision = 0, loading = false;
+  function invalidate(message) {
+    $('error').textContent = ''; $('results').replaceChildren(); $('download').disabled = true; report = null;
+    $('summary').textContent = message;
+  }
+  function run() {
+    if (loading) return;
+    invalidate('Checking…');
+    $('source').textContent = name;
+    try {
+      const options = { defaults: Object.fromEntries(contextKeys.map(key => [key, $(key).value])) };
+      if ($('unit').value) options.unit = $('unit').value;
+      if ($('interval').value) options.intervalMinutes = $('interval').value;
+      report = PolicyLab.screenCsv(csv, options);
+      for (const r of report.results) {
+        const row = document.createElement('tr');
+        const details = [
+          r.findings.length ? r.findings.join('; ') : 'No problem found by the checks that ran.',
+          PolicyLab.screenOutcomeText(r),
+          r.not_checked.length ? 'Evidence missing: ' + r.not_checked.join('; ') : '',
+          r.not_run.length ? 'Not run: ' + r.not_run.join('; ') : ''
+        ].filter(Boolean);
+        for (const [i, value] of [r.site_id, r.status, r.total_kwh, details].entries()) {
+          const cell = document.createElement('td'); if (i === 3) for (const line of value) { const p = document.createElement('p'); p.textContent = line; cell.append(p); } else cell.textContent = value;
+          if (i === 1) cell.className = r.status.toLowerCase(); row.append(cell);
+        }
+        $('results').append(row);
+      }
+      const held = report.results.filter(r => r.status === 'HOLD').length;
+      $('summary').textContent = `${report.results.length} sites · ${report.results.length - held} PASS · ${held} HOLD`;
+      $('download').disabled = false;
+    } catch (error) { $('error').textContent = error.message; $('summary').textContent = 'This file could not be checked'; }
+  }
+  async function load(file) {
+    if (!file) return;
+    const revision = ++selectionRevision;
+    loading = true; csv = ''; name = file.name;
+    invalidate('Reading selected file…'); $('source').textContent = name; $('rerun').disabled = true;
+    // Clear example/shared context so a new file cannot inherit fictional metadata.
+    for (const key of [...contextKeys, 'interval', 'unit']) $(key).value = '';
+    try {
+      const text = await file.text();
+      if (revision !== selectionRevision) return;
+      csv = text; loading = false; $('rerun').disabled = false; run(); $('context').open = true;
+    } catch (error) {
+      if (revision !== selectionRevision) return;
+      loading = false; invalidate('Input could not be read');
+      $('error').textContent = `Could not read ${file.name}: ${error.message}`;
+    }
+  }
+  $('file').addEventListener('change', event => load(event.target.files[0]));
+  for (const type of ['dragover', 'dragleave', 'drop']) $('drop').addEventListener(type, event => {
+    event.preventDefault(); $('drop').classList.toggle('over', type === 'dragover');
+    if (type === 'drop') load(event.dataTransfer.files[0]);
+  });
+  function example() {
+    selectionRevision += 1; loading = false; $('rerun').disabled = false;
+    for (const key of [...contextKeys, 'interval', 'unit']) $(key).value = '';
+    csv = PolicyLab.example; name = 'Example file: fictional data'; run();
+  }
+  $('example').addEventListener('click', example); $('rerun').addEventListener('click', run);
+  for (const key of [...contextKeys, 'interval', 'unit']) {
+    $(key).addEventListener('input', () => invalidate('Settings changed. Check again for a new result.'));
+  }
+  $('download').addEventListener('click', () => {
+    if (!report) return;
+    const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2) + '\n'], { type: 'application/json' }));
+    const a = document.createElement('a'); a.href = url; a.download = 'policy-lab-screen.json'; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  example();
+</script>
+</body>
+</html>
