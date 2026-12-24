@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find a false day | SolarPunk</title>
+<meta name="description" content="Check daily solar readings for days the weather cannot explain.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231b2430'/%3E%3Cpath d='M3 12V9h2v3zM7 12V4h2v8zM11 12V7h2v5z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://spectating101.github.io/solarpunk/spikes/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://spectating101.github.io/solarpunk/spikes/">
+<meta property="og:title" content="Find the day the weather can't explain">
+<meta property="og:description" content="Why a sunny day after rain looks like a false reading, and how allowing for sunshine fixes it.">
+<meta property="og:image" content="https://spectating101.github.io/solarpunk/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site.css">
+<style>
+main { padding-block: 28px 80px; }
+h1 { margin-bottom: 16px; max-width: 17ch; }
+h2 { font-size: 1.7rem; margin: 56px 0 14px; }
+.controls { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px 28px; margin: 28px 0 20px; }
+.controls label, .fields label, .dayc { display: grid; gap: 6px; font-weight: 600; }
+.dayc label { display: inline; }
+input, select { font: inherit; min-height: 44px; width: 100%; }
+input[type=range] { accent-color: var(--ink); }
+input[type=number], select { padding: 6px 10px; border: 1px solid #7f8c99; border-radius: 6px; background: #fff; color: var(--ink); }
+input::file-selector-button { font: inherit; font-weight: 650; min-height: 44px; margin-right: 14px; padding: 0 18px; border: 0; border-radius: 7px; background: var(--battery); color: #fff; cursor: pointer; }
+svg { display: block; width: 100%; height: auto; } #chart:empty { min-height: 332px; } #source, #summary, #common, #adjusted { min-height: 1.5em; } .key { min-height: 1.5em; } @media (max-width: 640px) { #chart:empty { min-height: 262px; } }
+.key { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 10px 0 24px; font-size: .95rem; }
+.key span::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; background: var(--c); }
+.verdicts { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 48px; border-top: 2px solid var(--ink); padding-top: 18px; }
+.verdicts h2 { font-size: 1.3rem; margin: 0 0 6px; } .verdicts p { margin-bottom: 6px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin: 18px 0; }
+#error { color: var(--bad); }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; } .scroll { overflow-x: auto; }
+th, td { padding: 10px 18px 10px 0; text-align: left; border-bottom: 1px solid var(--rule); vertical-align: top; } thead th { border-bottom: 2px solid var(--ink); }
+@media (max-width: 640px) { .controls, .verdicts { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="../index.html">SolarPunk</a><nav aria-label="Main"><a href="../index.html">Simulator</a><a href="../fake.html">Fake a home</a><a href="../research/index.html">Research</a><a href="../check/index.html">Check a file</a></nav></header>
+<main class="wrap">
+<h1>Find the day the weather can't explain</h1>
+<p>This is a real rooftop in Hong Kong in 2022. Change one day's reading and see which check notices, and which one keeps blaming the sun.</p>
+<noscript><p style="color:var(--bad)">This tool needs JavaScript to run.</p></noscript>
+<div class="controls">
+<div class="dayc"><span><label for="day">Day to change:</label> <output aria-live="off" id="dayname" for="day"></output></span><input id="day" type="range" min="30" step="1" autocomplete="off"></div>
+<label>Multiply that day by<select id="times" autocomplete="off"><option value="1">1 (leave it honest)</option><option value="2">2</option><option value="3" selected>3</option><option value="5">5</option><option value="10">10</option></select></label>
+</div>
+<svg id="chart" role="img" aria-labelledby="summary" aria-describedby="common adjusted"></svg>
+<div class="key"><span style="--c:#8b9096">Daily output</span><span style="--c:var(--battery)">Flagged by the common check</span><span style="--c:var(--bad)">Flagged after allowing for sunshine</span></div>
+<p id="source" class="small"></p><p id="summary" class="small" aria-live="polite"></p>
+<div class="verdicts">
+<section><h2>Common check</h2><p id="common"></p><p class="small">Flags a day above three times the average of the five before it.</p></section>
+<section><h2>Allowing for sunshine</h2><p id="adjusted"></p><p class="small">Divides each day by its own sunshine, then compares it with the site's previous 30 days.</p></section>
+</div>
+<h2>Check your own readings</h2>
+<p>Use a CSV with a header row, then <code>date,kWh</code>, with dates as <code>YYYY-MM-DD</code>. Your readings stay in this browser. The location and date range go to NASA to look up the sunshine.</p>
+<label for="file">Daily readings</label><input id="file" type="file" accept=".csv,text/csv">
+<div class="fields"><label>Capacity (kW)<input id="kw" type="number" min="0" step="any"></label><label>Latitude<input id="lat" type="number" min="-90" max="90" step="any"></label><label>Longitude<input id="lon" type="number" min="-180" max="180" step="any"></label></div>
+<div class="row"><button id="go" class="btn">Check my readings</button><button id="back" class="btn alt">Back to the Hong Kong roof</button></div>
+<p id="error" role="alert" style="margin-top:14px"></p>
+<h2>How it did on real sites</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Results on real sites"><table><thead><tr><th scope="col">False flags per 1,000 days</th><th scope="col">Common check</th><th scope="col">Allowing for sunshine</th></tr></thead>
+<tbody><tr><th scope="row">Hong Kong, 60 rooftops on one campus, 2021 to 2023</th><td>24.1</td><td>1.8</td></tr><tr><th scope="row">Brazil, 45 solar plants, complete days only</th><td>0</td><td>0.1</td></tr></tbody></table></div>
+<p style="margin-top:18px">The gain is in wet climates, where a bright day often follows a dull week. In Brazil's steadier weather the common check was already fine.</p>
+<p><strong>It only finds sudden jumps.</strong> A site that is invented, or inflated evenly from the start, passes. Doubling a single day usually passes too: this page catches 11% of doubled days in Hong Kong and 74% of tripled ones.</p>
+<p>The <a href="https://github.com/Spectating101/solarpunk/tree/main/python">Python version</a> has a sensitive setting that catches 60% of doubled days in Hong Kong and 94% in Brazil. It raises more false flags in Brazil and Sydney.</p>
+<p class="small">Rooftops: HKUST, CC0, <a href="https://doi.org/10.5061/dryad.m37pvmd99">doi 10.5061/dryad.m37pvmd99</a>. Plants: de Jesus, Ferreira and de Aguiar, BR-PVGen, CC BY 4.0, <a href="https://doi.org/10.5281/zenodo.23739670">doi 10.5281/zenodo.23739670</a>. Sunshine: NASA POWER for Hong Kong, on-site sensors for Brazil.</p>
+</main>
+<footer><div class="wrap">Research software. A flag means look at the source, not that anyone cheated.</div></footer>
+<script src="data.js"></script><script src="rule.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const roof = { name: 'LSK North rooftop, 54 kW, Hong Kong, 2022. Real readings.', kw: ROOF.kw, days: ROOF.days.map(([date, generation_kwh, irradiation_kwh_m2]) => ({ date, generation_kwh, irradiation_kwh_m2 })) };
+let site = roof;
+const nice = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+function commonFlags(days) {
+  const v = days.filter((d) => d.generation_kwh !== null), out = [];
+  for (let i = 5; i < v.length; i++) { const a = v.slice(i - 5, i).reduce((t, d) => t + d.generation_kwh, 0) / 5; if (a > 0 && v[i].generation_kwh > 3 * a) out.push(v[i].date); }
+  return out;
+}
+const list = (n, changed, hit) => (n === 0 ? 'Flags nothing.' : `Flags ${n} ${n === 1 ? 'day' : 'days'}.`) + (changed ? (hit ? ' It catches the changed day' + (n > 1 ? `, along with ${n - 1} honest ${n === 2 ? 'one' : 'ones'}.` : ' and nothing else.') : ' It misses the changed day.') : '');
+function draw() {
+  const i = +$('day').value, k = site === roof ? +$('times').value : 1, changed = k !== 1;
+  const days = site.days.map((d, j) => (j === i && changed ? { ...d, generation_kwh: d.generation_kwh * k } : d));
+  $('dayname').textContent = nice(days[i].date); $('day').setAttribute('aria-valuetext', nice(days[i].date));
+  const a = commonFlags(days), r = checkDaySpike(days, { capacityKw: site.kw }), b = (r.flagged || []).map((f) => f.date), day = days[i].date;
+  const na = r.status === 'NOT_APPLICABLE';
+  $('common').textContent = list(a.length, changed, a.includes(day));
+  $('adjusted').textContent = na ? 'Could not run: ' + r.explanation : list(b.length, changed, b.includes(day));
+  if (site !== roof && !na) $('adjusted').textContent += b.length ? ' ' + b.map(nice).join('; ') + '.' : '';
+  const w = Math.max(280, $('chart').clientWidth), h = w < 600 ? 230 : 300, top = 34, max = Math.max(...days.map((d) => d.generation_kwh || 0)) || 1, step = w / days.length, A = new Set(a), B = new Set(b);
+  let s = '', marks = '';
+  days.forEach((d, j) => {
+    const x = j * step, y = Math.max(0, (h - top) * (d.generation_kwh || 0) / max), c = B.has(d.date) ? 'var(--bad)' : '#8b9096';
+    s += `<rect x="${x.toFixed(2)}" y="${(h - y).toFixed(1)}" width="${Math.max(.5, step * .82).toFixed(2)}" height="${y.toFixed(1)}" fill="${c}"/>`;
+    if (A.has(d.date)) marks += `<rect x="${(x + step / 2 - 4).toFixed(1)}" y="${(h - y - 14).toFixed(1)}" width="8" height="8" fill="var(--battery)"/>`;
+  });
+  s += marks; const every = w < 600 ? 3 : 1; let last = '', nth = 0;
+  days.forEach((d, j) => { const m = d.date.slice(0, 7); if (m !== last) { if (days.length < 500 ? nth++ % every === 0 : m.endsWith('-01')) s += `<text x="${(j * step).toFixed(1)}" y="${h + 24}" font-size="16" fill="var(--soft)">${new Date(d.date + 'T00:00:00Z').toLocaleDateString('en-GB', days.length < 500 ? { month: 'short', timeZone: 'UTC' } : { year: 'numeric', timeZone: 'UTC' })}</text>`; last = m; } });
+  $('chart').setAttribute('viewBox', `0 0 ${w} ${h + 32}`); $('chart').innerHTML = s;
+  $('source').textContent = site.name;
+  $('summary').textContent = `Tallest day: ${max.toFixed(0)} kWh. ` + (changed ? `${nice(day)} was ${site.days[i].generation_kwh.toFixed(0)} kWh and now reads ${days[i].generation_kwh.toFixed(0)} kWh.` : 'No reading has been changed.');
+}
+function use(next) { site = next; $('day').max = site.days.length - 1; $('day').value = Math.min(186, site.days.length - 1); $('day').disabled = $('times').disabled = site !== roof; draw(); }
+const DAY = 864e5, stamp = (d) => { const t = Date.parse(d + 'T00:00:00Z'); return /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === d ? t : NaN; };
+function parse(text) {
+  const seen = new Map();
+  text.replace(/^\uFEFF/, '').split(/\r?\n/).forEach((line, i) => {
+    if (i === 0 || !line.trim()) return;
+    const [date, kwh] = line.split(',').map((c) => c.trim().replace(/^"(.*)"$/, '$1').trim());
+    if (Number.isNaN(stamp(date))) throw new Error(`Row ${i + 1}: the date must be a real day written like 2024-01-31.`);
+    if (kwh === undefined || (kwh !== '' && !Number.isFinite(Number(kwh)))) throw new Error(`Row ${i + 1}: kWh must be a number.`);
+    if (seen.has(date)) throw new Error(`Row ${i + 1}: ${date} appears twice.`);
+    seen.set(date, kwh === '' ? null : Number(kwh));
+  });
+  const dates = [...seen.keys()].sort(), out = [];
+  if (!dates.length) throw new Error('No readings were found under the header row.');
+  const from = stamp(dates[0]), to = stamp(dates.at(-1));
+  if ((to - from) / DAY > 7400) throw new Error('Use a file covering 20 years or less.');
+  // Missing days stay in as gaps, so "the previous 30 days" means calendar days.
+  for (let t = from; t <= to; t += DAY) { const d = new Date(t).toISOString().slice(0, 10); out.push({ date: d, generation_kwh: seen.get(d) ?? null }); }
+  return out;
+}
+async function check() {
+  $('error').textContent = ''; $('go').disabled = true; $('go').textContent = 'Looking up the sunshine';
+  try {
+    const f = $('file').files[0], kw = +$('kw').value; if (!f) throw new Error('Choose a file first.'); if (f.size > 5e6) throw new Error('That file is over 5 MB. This check needs one row per day.');
+    if (!(kw > 0)) throw new Error('Enter the capacity in kW.'); if ($('lat').value === '' || $('lon').value === '') throw new Error('Enter the latitude and longitude.');
+    if (!(Math.abs(+$('lat').value) <= 90 && Math.abs(+$('lon').value) <= 180)) throw new Error('Latitude runs from -90 to 90 and longitude from -180 to 180.');
+    const days = parse(await f.text()); if (days.length < 31) throw new Error('At least 31 days are needed.');
+    const q = (d) => d.date.replaceAll('-', ''), res = await fetch(`https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN&community=RE&latitude=${+$('lat').value}&longitude=${+$('lon').value}&start=${q(days[0])}&end=${q(days.at(-1))}&format=JSON`).catch(() => { throw new Error('NASA could not be reached. Try again in a minute.'); });
+    if (!res.ok) throw new Error(`NASA could not supply sunshine for those dates (error ${res.status}).`);
+    const sun = (await res.json().catch(() => null))?.properties?.parameter?.ALLSKY_SFC_SW_DWN; if (!sun) throw new Error('NASA sent no sunshine for those dates or that place.');
+    use({ name: `${f.name}, ${kw} kW`, kw, days: days.map((d) => ({ ...d, irradiation_kwh_m2: sun[q(d)] >= 0 ? sun[q(d)] : null })) }); $('chart').scrollIntoView({ block: 'center' });
+  } catch (e) { $('error').textContent = e.message; } finally { $('go').disabled = false; $('go').textContent = 'Check my readings'; }
+}
+$('day').addEventListener('input', draw); $('times').addEventListener('change', draw); $('go').addEventListener('click', check); $('back').addEventListener('click', () => { $('error').textContent = ''; use(roof); });
+let width = innerWidth, wait; addEventListener('resize', () => { if (innerWidth === width) return; width = innerWidth; clearTimeout(wait); wait = setTimeout(draw, 120); }); use(roof);
+</script>
+</body>
+</html>

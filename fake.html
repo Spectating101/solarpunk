@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fake a solar home and see if the checks notice | SolarPunk</title>
+<meta name="claude:search" content="An interactive solar data simulator. Invent or alter a home’s solar readings and watch five screening checks pass or hold it, next to real homes near Sydney. Includes a 1,000-home experiment and research findings. Looks like a light software dashboard with charts.">
+<meta name="description" content="A simulator that runs real screening checks on real and invented solar data. Try to cheat, then see what stops you.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231b2430'/%3E%3Cpath d='M3 12V9h2v3zM7 12V4h2v8zM11 12V7h2v5z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="sim.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="index.html">SolarPunk</a>
+  <nav aria-label="Main"><a href="index.html">Simulator</a><a href="fake.html" aria-current="page">Fake a home</a><a href="research/index.html">Research</a><a href="check/index.html">Check a file</a></nav>
+</header>
+
+<main>
+<noscript><p class="fail">This simulator needs JavaScript. You can still <a href="https://github.com/Spectating101/policy-lab/tree/main/docs/research/fabricated_site_benchmark_v1">read the study</a>.</p></noscript>
+<p class="fail" id="fail" hidden>The simulator did not load. Reload the page to try again.</p>
+<section class="intro">
+  <h1>Fake a solar home. See if the checks notice.</h1>
+  <p>Green certificates and reward schemes pay for solar power based on readings like these. Change them, then see whether our study’s checks notice and what the home would be paid.</p>
+</section>
+
+<section class="app" aria-label="Simulator">
+  <div class="outcome">
+    <div class="verdict ok" id="verdict"><h2>The checks say</h2><p class="big"><strong id="vHead">Passes all 5 checks</strong><span id="payMini"></span></p><p id="vText">This home does not exist. The file looks fine anyway.</p></div>
+    <div class="pay" id="pay">
+      <fieldset class="seg proof">
+        <legend>What backs the claim?</legend>
+<div class="track">
+        <label><input type="radio" name="proof" value="file" checked form="controls"><span>Only the file</span></label>
+        <label><input type="radio" name="proof" value="meter" form="controls"><span>Utility reading</span></label>
+</div>
+<p class="note">Simulated. A real home’s reading is its original file. An invented home has none.</p>
+      </fieldset>
+      <p class="big"><strong id="payHead">Pays for 0 kWh</strong></p><p id="payText">Passing is not proof. Our rule pays nothing on a file alone.</p>
+    </div>
+    <p class="sr" id="say" role="status"></p>
+  </div>
+
+  <form class="controls" id="controls" autocomplete="off">
+    <fieldset class="seg">
+      <legend>Start with</legend>
+<div class="track">
+      <label><input type="radio" name="start" value="fake" checked><span>Invented home</span></label>
+      <label><input type="radio" name="start" value="real"><span>Real home</span></label>
+</div>
+    </fieldset>
+
+    <div class="field" id="fakeBox">
+      <label for="method">Invent it from</label>
+      <select id="method" name="method">
+        <option value="two">Two neighbours, mixed</option>
+        <option value="one">One neighbour, adjusted</option>
+        <option value="sun">Public sunshine data</option>
+      </select>
+    </div>
+    <div class="field" id="realBox" hidden>
+      <label for="home">Which home</label>
+      <select id="home" name="home"></select>
+    </div>
+    <div class="pair">
+      <div class="field"><label for="month">Month</label><select id="month" name="month"><option>Jan 2012</option></select></div>
+      <div class="field" id="sizeBox"><label for="size">Panel size</label><select id="size" name="size"><option>1.5 kW</option></select></div>
+    </div>
+
+    <fieldset class="list">
+      <legend>Then cheat</legend>
+      <label><input type="radio" name="trick" value="none" checked><span>Leave it as it is</span></label>
+      <label><input type="radio" name="trick" value="raise"><span>Raise every reading</span></label>
+      <div class="slide" id="pctBox" hidden><input type="range" id="pct" min="0" max="100" value="10" step="1" aria-label="Raise every reading by"><output aria-live="off" id="pctOut" for="pct">10%</output></div>
+      <label><input type="radio" name="trick" value="copy"><span>Copy the best day all month</span></label>
+      <label><input type="radio" name="trick" value="noisy"><span>Copy it, with small changes</span></label>
+      <label><input type="radio" name="trick" value="night"><span>Add output at night</span></label>
+      <label><input type="radio" name="trick" value="steal"><span>Hand in a neighbour’s file</span></label>
+    </fieldset>
+    <button type="button" class="btn" id="again">Invent another home</button>
+  </form>
+
+  <div class="charts">
+    <div class="c1">
+      <div class="chead"><h2 id="monthTitle">Output each day, January 2012 (kWh)</h2><p class="key"><span class="k file"></span><span id="fileKey">This invented home</span><span class="k typ"></span>Typical real home this size</p></div>
+      <svg id="days" class="plot" role="img" aria-label="Output each day"></svg>
+    </div>
+    <div class="c2">
+      <div class="chead"><h2 id="dayTitle">10 January, through the day (kW)</h2><div class="step"><button type="button" id="prev" aria-label="Previous day"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></button><button type="button" id="nextDay" aria-label="Next day"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button></div><p class="key"><span class="k file"></span>This file<span class="k nb"></span>Eight real homes, same day</p></div>
+      <svg id="day" class="plot" role="img" aria-label="Output through one day"></svg>
+      <p class="note" id="chartNote">Pick a day in the chart above, or use the arrows.</p>
+    </div>
+  </div>
+
+  <div class="results">
+    <h2>The five checks</h2>
+    <ul id="checks" class="checks"></ul>
+    <p class="note">The limits were set on 300 real homes, using the year before. <a href="https://github.com/Spectating101/policy-lab/tree/main/docs/research/claim_readiness_benchmark_v2">How the checks were tested</a></p>
+  </div>
+</section>
+
+<section class="exp" id="experiment">
+  <div class="exptext">
+    <h2>Now do it 1,000 times</h2>
+    <p>These columns count real homes, one month each, by how much power they claim. Red ones are held for a closer look. Where will invented homes land?</p>
+    <button type="button" class="btn main" id="run">Invent 1,000 homes</button>
+    <div class="strict">
+      <label for="strict">Tighten the limits</label>
+      <div class="slide"><input type="range" autocomplete="off" id="strict" min="0" max="60" value="0" step="1"><output aria-live="off" id="strictOut" for="strict">Study setting</output></div>
+    </div>
+    <dl class="rates">
+      <div><dt><i class="dot real"></i>Real homes that pass</dt><dd id="realRate"></dd></div>
+      <div><dt><i class="dot fake"></i>Invented homes that pass</dt><dd id="fakeRate">Not run yet</dd></div>
+    </dl>
+    <p class="note" id="expNote"></p>
+  </div>
+  <figure><canvas id="cloud" role="img" aria-label="Real homes and invented homes, each piled up by how close its output comes to the limit. The pass rates beside this chart give the result in numbers."></canvas><figcaption>How much of the study’s limit each home’s output uses. The black line is the limit in force. A little red sits left of it because another check held those homes. This is one area over four months, so the real-home rate differs slightly from the 96.6% below.</figcaption></figure>
+</section>
+
+<section class="find" id="findings">
+  <h2>What we found</h2>
+  <div class="claims">
+    <div><h3>A good file doesn’t prove a home exists</h3><p>We invented 2,880 home-months in four ways, three of which are in the simulator. 99.0% passed every check. Real homes in the same areas passed 96.6% of the time.</p></div>
+    <div><h3>Stricter limits hurt honest homes too</h3><p>We tightened the sunshine and neighbour limits until each held one real home in five. They still passed 80% and 86% of the invented ones.</p></div>
+    <div><h3>An outside record is what works</h3><p>Compare the file with a reading its owner can’t edit, and most cheating shows up. So our rule is simple: a file on its own earns nothing.</p></div>
+  </div>
+
+  <div class="tablebox">
+  <table>
+    <caption>How often each kind of cheating gets caught</caption>
+    <thead><tr><th scope="col">What the cheat does</th><th scope="col">Caught by checking the file</th><th scope="col">Caught by an outside record</th></tr></thead>
+    <tbody id="caught"></tbody>
+  </table>
+  </div>
+  <p class="note wide">The first row uses the 2,880 invented months. The rest use 7,197 real months from 300 homes, with cheating added by us and a simulated outside record accurate to 2%. A 5% rise often gets past the record because the rule allows 5% for meter error. The real-home pass rate above is lower than this table suggests because it also counts checks that couldn’t run as held.</p>
+
+</section>
+
+<section class="find" id="method">
+  <h2>How we tested it</h2>
+  <ol class="how">
+    <li><h3>Learn what honest looks like</h3><p>We set every limit on 300 real homes using one year of readings, then left the limits alone and tested on the next two years.</p></li>
+    <li><h3>Write the predictions down first</h3><p>We saved 18 predictions before writing the test code. 14 held. The dates are our own; no outsider stamped them.</p></li>
+    <li><h3>Cheat on purpose</h3><p>We raised readings, copied days, borrowed neighbours’ files and invented whole homes, then ran the checks on all of it.</p></li>
+    <li><h3>Bring in an outside record</h3><p>We compared each claim with a simulated utility reading. Files raised by 10% went from 7% caught to 99%.</p></li>
+  </ol>
+  <p class="wrong"><strong>Where we were wrong:</strong> we expected the checks to stop 90% of our crudest invented homes. They stopped 1.4%. That result changed our payout rule.</p>
+</section>
+
+<section class="find" id="rule">
+  <h2>What the rule does with real claims</h2>
+  <p class="sub">We built the rule into SPK, a test unit that stands for one kilowatt-hour and is issued only when an outside record agrees. Here it is on a month of readings from 12 real solar sites in the United States.</p>
+  <dl class="runs">
+    <div><dt>No outside record<span>Where these sites stand today</span></dt><dd><i class="claim" style="width:100%"></i><b>1,160,004 kWh claimed</b><i class="paid" style="width:0"></i><b>0 issued</b></dd></div>
+    <div><dt>With a simulated outside record<span>Six sites pass. Five have missing readings and one exceeds its stated size.</span></dt><dd><i class="claim" style="width:100%"></i><b>1,160,004 kWh claimed</b><i class="paid" style="width:75.1%"></i><b>871,480 issued</b></dd></div>
+    <div><dt>With a record, but we cheated<span>Five sites, all refused</span></dt><dd><i class="claim" style="width:30.2%"></i><b>350,387 kWh claimed</b><i class="paid" style="width:0"></i><b>0 issued</b></dd></div>
+  </dl>
+  <p class="note wide">About 5% is held back as a safety margin. SPK runs on public test networks only. It has no monetary value and is not for sale. <a href="lab/index.html#spk">More about SPK</a></p>
+</section>
+
+<section class="find" id="project">
+  <h2>Everything in the project</h2>
+  <div class="all">
+    <div><h3>Tools</h3><ul>
+      <li><a href="check/index.html">Check a solar file</a><span>Drop in a CSV and see which sites need a closer look.</span></li>
+      <li><a href="spikes/index.html">Find sudden jumps</a><span>Tell a suspicious day from a sunny one after rain.</span></li>
+      <li><a href="lab/index.html">Solar by the hour</a><span>See how much of a year solar and a battery really cover.</span></li>
+      <li><a href="https://github.com/Spectating101/policy-lab">Policy Lab</a><span>The checking engine, free to use and change.</span></li>
+    </ul></div>
+    <div><h3>Research</h3><ul>
+      <li><a href="research/index.html#invented">Plausible is not present</a><span>99% of invented months pass the checks.</span></li>
+      <li><a href="research/index.html#checks">What each check is worth</a><span>One outside record beats every free check on quiet cheating.</span></li>
+      <li><a href="research/index.html#hours">Energy as a constraint, not an anchor</a><span>“100% solar” by the year is 39% by the hour.</span></li>
+      <li><a href="research/index.html#oil">Can renewable energy be traded like oil?</a><span>As petrol, it costs at least 1.4 to 2.1 times the ordinary kind.</span></li>
+      <li><a href="research/index.html#jumps">The day the weather can’t explain</a><span>Over nine in ten false alarms removed in Hong Kong.</span></li>
+      <li><a href="research/index.html#payout">Does cheating pay?</a><span>Not when a payout needs an outside record.</span></li>
+    </ul></div>
+    <div><h3>Where this is useful</h3><p>Green certificates, energy reward schemes and loans against solar income all pay on readings like these. Test your own rules here and see what slips through.</p>
+      <h3 class="gap">What it doesn’t show</h3><p>The homes in the simulator are all around Sydney, from 2011 to 2013. The checks are our own versions, not an industry standard. Nothing here has been peer reviewed, and a held file is not proof of fraud.</p></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>Made by Spectating101. Free under the MIT licence. <a href="https://github.com/Spectating101/solarpunk/issues">Ask a question</a></p>
+  <p>Readings: Ausgrid solar home electricity data (CC BY 3.0 AU), changed to remove home numbers. Sunshine: NASA POWER. This simulator runs in your browser and nothing you do in it is sent anywhere.</p>
+</footer>
+<script>addEventListener("load", () => setTimeout(() => { if (!window.sim) document.getElementById("fail").hidden = false; }, 1500));</script>
+<script type="module" src="sim.js"></script>
+</body>
+</html>

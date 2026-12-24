@@ -1,0 +1,33 @@
+BRAZIL complete days, on-site sun: 45 sites, 7830 site-days | sites with a false flag: theirs 0.0%  sun 2.2% | flags per 1000 days: theirs 0.00  sun 0.13
+   x2: caught theirs 4.5%  sun 0.5%
+   x3: caught theirs 53.7%  sun 96.4%
+   x5: caught theirs 92.0%  sun 98.6%
+   x10: caught theirs 98.8%  sun 98.8%
+BRAZIL every day incl. outages: 50 sites, 9878 site-days | sites with a false flag: theirs 8.0%  sun 2.0% | flags per 1000 days: theirs 0.81  sun 0.30
+   x2: caught theirs 5.8%  sun 1.3%
+   x3: caught theirs 55.6%  sun 90.9%
+   x5: caught theirs 91.7%  sun 96.2%
+   x10: caught theirs 97.8%  sun 96.9%
+HONG KONG complete days, NASA sun: 60 sites, 47270 site-days | sites with a false flag: theirs 100.0%  sun 25.0% | flags per 1000 days: theirs 24.12  sun 1.82
+   x2: caught theirs 16.5%  sun 10.1%
+   x3: caught theirs 52.0%  sun 72.9%
+   x5: caught theirs 80.9%  sun 88.5%
+   x10: caught theirs 91.8%  sun 96.4%
+HONG KONG 2021: 45 sites, 8072 site-days | sites with a false flag: theirs 82.2%  sun 4.4% | flags per 1000 days: theirs 13.88  sun 0.74
+   x2: caught theirs 10.8%  sun 9.0%
+   x3: caught theirs 55.3%  sun 79.4%
+   x5: caught theirs 82.5%  sun 96.3%
+   x10: caught theirs 94.8%  sun 98.0%
+HONG KONG 2022: 54 sites, 18688 site-days | sites with a false flag: theirs 100.0%  sun 18.5% | flags per 1000 days: theirs 26.54  sun 1.44
+   x2: caught theirs 19.6%  sun 12.4%
+   x3: caught theirs 52.6%  sun 73.3%
+   x5: caught theirs 80.7%  sun 86.2%
+   x10: caught theirs 91.6%  sun 95.1%
+HONG KONG 2023: 60 sites, 20390 site-days | sites with a false flag: theirs 100.0%  sun 13.3% | flags per 1000 days: theirs 26.04  sun 2.31
+   x2: caught theirs 18.7%  sun 10.3%
+   x3: caught theirs 49.9%  sun 73.8%
+   x5: caught theirs 81.6%  sun 89.7%
+   x10: caught theirs 92.2%  sun 96.8%
+--- where do the flags fall in Hong Kong?
+theirs: dates 113 [('20230426', 56), ('20230407', 54), ('20231112', 54), ('20230428', 53), ('20231022', 51), ('20221128', 51)]
+sun:    dates 75 [('20221102', 4), ('20231130', 4), ('20230115', 2), ('20220805', 2), ('20231120', 2), ('20220227', 2)]

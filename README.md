@@ -2,24 +2,36 @@
 
 **Live page: https://spectating101.github.io/solarpunk/**
 
-What is a clean-energy claim really worth, and what evidence would settle it?
+Wind and solar farms are often switched off, or paid nothing, because nobody can use the power at that moment. This project asks what happens if you spend it on the spot instead of storing it, and how anyone could prove that you did.
 
-- **Year simulator:** 8,760 real hours of solar from 300 rooftops against a data centre or an office. Counted by the year it can be 100% solar; counted by the hour it is far less.
-- **Try to cheat:** tamper with a real solar plant's month, choose the evidence that comes with it, and see how much SPK would be issued.
-- **File checker:** screen your own solar CSV in the browser. Nothing is uploaded.
-- **Findings:** what plausibility checks catch, what they miss, and why a second record matters.
+- **Simulator** (front page): put a boiler, a Bitcoin miner, AI chips or a hydrogen plant beside a Scottish wind farm or a German solar farm. Run it on a year of power that had no buyer and compare it with a battery.
+- **The coin rule:** a test coin is created only for power that was spare, was used in the same hour, and came on top of what that meter usually uses, added up over a whole month. The readable version is `coins` in `spend.js`.
+- **Fake a home** (`fake.html`): tamper with solar readings and see which checks notice.
+- **Research** (`research/`): eight studies, each with the predictions that turned out wrong.
+- **Check a file** (`check/`): screen your own solar CSV in the browser. Nothing is uploaded.
+- **Other tools:** sudden jumps (`spikes/`, and the small Python tool in `python/`) and the hourly solar simulator (`lab/`).
 
-The checking engine and full studies are in [policy-lab](https://github.com/Spectating101/policy-lab).
+The checking engine is in [policy-lab](https://github.com/Spectating101/policy-lab). The coin rule is not in its public release yet.
 
-SPK runs on public test networks only. It has no monetary value and is not for sale. The independent signatures shown here are simulated: no utility has signed anything for this project yet. This is research software; it does not certify meters or prove fraud.
+The coin exists only in tests. It has no monetary value and is not for sale. The outside meter records shown here are simulated, and no utility has signed anything for this project. Nothing has been peer reviewed. This is not financial advice.
 
 ## Run it
 
 Static files, no build step: `python3 -m http.server` in this folder.
 
+## Studies in this repository
+
+- `studies/usual-use/`: does the coin rule pay people who did nothing? Compared with OpenDSM on real homes.
+- `studies/scottish-wind/`: how many hours a machine could run on switched-off British wind.
+- `studies/day-spike/`: why a sunny day after rain looks like fraud.
+
 ## Data
 
-- Ausgrid solar home electricity data, CC BY 3.0 AU, summed to one fleet (`hours.js`).
-- NREL PVDAQ system 2107, October 2023 (`plant.js`).
+- British wind: contains BMRS data © Elexon Limited copyright and database right 2026.
+- German prices and solar: Bundesnetzagentur, SMARD.de, CC BY 4.0, through energy-charts.info.
+- Homes: Ausgrid solar home electricity data, CC BY 3.0 AU, with home numbers removed.
+- Hong Kong rooftops: HKUST, CC0, doi 10.5061/dryad.m37pvmd99.
+- Brazilian plants: BR-PVGen v1.1, CC BY 4.0, doi 10.5281/zenodo.23739670 (results only).
+- Sunshine: NASA POWER. Sydney temperature: Open-Meteo, CC BY 4.0 (used in a study, not included).
 
-Code is under the MIT licence.
+Code is under the MIT licence. The Archivo font is under the SIL Open Font License (`fonts/OFL.txt`). To cite, see `CITATION.cff`.

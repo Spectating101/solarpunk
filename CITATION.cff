@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "SolarPunk: spending power that has no buyer, and proving it"
+type: software
+version: 2.0.0
+license: MIT
+authors:
+  - name: "Spectating101"
+repository-code: "https://github.com/Spectating101/solarpunk"
+url: "https://spectating101.github.io/solarpunk/"
+abstract: >-
+  A browser simulator for wind and solar power that has no buyer, using a year of British and
+  German data, with a tested rule for crediting only extra use of spare power, and studies on
+  how far reported energy data can be trusted.
+keywords:
+  - renewable curtailment
+  - demand flexibility
+  - baseline
+  - solar energy
+  - data verification
+  - open data

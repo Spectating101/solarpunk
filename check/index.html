@@ -5,31 +5,41 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Check a solar file | SolarPunk</title>
 <meta name="description" content="Screen a solar generation CSV in your browser. Nothing is uploaded.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231b2430'/%3E%3Cpath d='M3 12V9h2v3zM7 12V4h2v8zM11 12V7h2v5z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://spectating101.github.io/solarpunk/check/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://spectating101.github.io/solarpunk/check/">
+<meta property="og:title" content="Check a solar file in your browser">
+<meta property="og:description" content="See which sites need a closer look and why. Nothing is uploaded.">
+<meta property="og:image" content="https://spectating101.github.io/solarpunk/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../site.css">
 <style>
 main { padding-block: 28px 80px; }
 h1 { margin-bottom: 16px; }
-.drop { margin: 28px 0; padding: 26px; background: var(--wash); border: 2px dashed #8b8f92; }
-.drop.over { border-color: var(--ink); background: #fdf1d3; }
+.drop { margin: 28px 0; padding: 26px; background: var(--wash); border: 2px dashed #7f8c99; }
+.drop.over { border-color: var(--ink); background: #e6eefc; }
 .drop label { display: block; font-weight: 650; margin-bottom: 8px; }
 input, select { font: inherit; min-height: 44px; max-width: 100%; }
-input[type=number], select { padding: 6px 10px; border: 1.5px solid #7b8187; border-radius: 4px; background: #fff; color: var(--ink); width: 100%; }
-input::file-selector-button { font: inherit; font-weight: 650; min-height: 44px; margin-right: 14px; padding: 0 18px; border: 0; border-radius: 4px; background: var(--ink); color: #fff; cursor: pointer; }
-details { margin: 0 0 24px; } summary { cursor: pointer; font-weight: 650; min-height: 44px; display: flex; align-items: center; text-decoration: underline; text-decoration-color: var(--sun); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+input[type=number], select { padding: 6px 10px; border: 1px solid #7f8c99; border-radius: 6px; background: #fff; color: var(--ink); width: 100%; }
+input::file-selector-button { font: inherit; font-weight: 650; min-height: 44px; margin-right: 14px; padding: 0 18px; border: 0; border-radius: 7px; background: var(--battery); color: #fff; cursor: pointer; }
+details { margin: 0 0 24px; } summary { cursor: pointer; font-weight: 650; min-height: 44px; display: flex; align-items: center; color: var(--battery); text-decoration: underline; text-underline-offset: 3px; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin: 14px 0 18px; } .fields label { display: grid; gap: 4px; font-size: .95rem; }
-.scroll { overflow-x: auto; } table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; } .scroll:has(tbody:empty) { min-height: var(--hold, 0); } table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 caption { text-align: left; font-size: 1.3rem; font-weight: 700; padding-bottom: 12px; }
 th, td { padding: 12px 16px 12px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); } th { border-bottom: 2px solid var(--ink); } td:last-child { min-width: 300px; font-size: .92rem; color: var(--soft); }
 td p { margin: 0 0 4px; } td p:first-child { color: var(--ink); font-size: 1rem; } td:first-child { white-space: nowrap; }
 .pass { color: var(--good); font-weight: 750; } .hold { color: var(--bad); font-weight: 750; } #error { color: var(--bad); white-space: pre-wrap; }
-h2 { font-size: 1.6rem; margin: 48px 0 14px; }
+#source { min-height: 1.5em; } h2 { font-size: 1.6rem; margin: 48px 0 14px; }
 </style>
 </head>
 <body>
-<header class="wrap top"><a class="brand" href="../index.html">SolarPunk</a><nav aria-label="Site"><a href="../index.html#simulator">Simulator</a><a href="../index.html#papers">Papers</a><a href="../index.html#contact">Contact</a></nav></header>
+<header class="top"><a class="brand" href="../index.html">SolarPunk</a><nav aria-label="Main"><a href="../index.html">Simulator</a><a href="../fake.html">Fake a home</a><a href="../research/index.html">Research</a><a href="../check/index.html" aria-current="page">Check a file</a></nav></header>
 <main class="wrap">
 <h1>Check a solar file</h1>
 <p>Drop in generation readings and see which sites need a closer look, and why. It runs in this browser and nothing is uploaded.</p>
+<noscript><p style="color:var(--bad)">This tool needs JavaScript to run.</p></noscript>
 <section class="drop" id="drop" aria-label="CSV drop area">
 <label for="file">Drop a CSV here, or choose one</label><input id="file" type="file" accept=".csv,text/csv">
 <p class="small" style="margin-top:14px">Columns: <code>timestamp,site,kwh</code>, or one column per site. Timestamps mark the start of each interval and need <code>Z</code> or a UTC offset. Leave missing readings out; do not enter zero.</p>
@@ -45,13 +55,13 @@ h2 { font-size: 1.6rem; margin: 48px 0 14px; }
 <label>Unit<select id="unit"><option value="">kWh, or as the header says</option><option value="kw">kW average power</option></select></label>
 <label>Interval (minutes, for kW)<input id="interval" type="number" min="0" step="any"></label>
 </div><button id="rerun" class="btn">Check again</button></details>
-<p id="source" class="small"></p><p id="error" role="alert"></p>
-<div class="scroll" tabindex="0" role="region" aria-label="Results"><table><caption id="summary" aria-live="polite">Loading example…</caption><thead><tr><th scope="col">Site</th><th scope="col">Result</th><th scope="col">kWh</th><th scope="col">Why</th></tr></thead><tbody id="results"></tbody></table></div>
+<p id="source" class="small">Example file: fictional data</p><p id="error" role="alert"></p>
+<div class="scroll" id="tablebox" style="--hold: 1000px" tabindex="0" role="region" aria-label="Results"><table><caption id="summary" aria-live="polite">Loading example…</caption><thead><tr><th scope="col">Site</th><th scope="col">Result</th><th scope="col">kWh</th><th scope="col">Why</th></tr></thead><tbody id="results"></tbody></table></div>
 <div class="row" style="margin-top:22px"><button id="download" class="btn" disabled>Download the report</button></div>
 <h2>Reading the result</h2>
-<p><strong>PASS</strong> means the checks that ran found no reason to hold the file. It does not prove the site exists or the numbers are true: 99% of the sites we invented pass checks like these.</p>
-<p><strong>HOLD</strong> means look at the source first. It is not a finding of fraud. A single missing interval is enough to hold a site.</p>
-<p class="small">Comparing a site with its neighbours needs at least 10 others nearby with complete data. The weather comparison does not run in the browser. Inflating readings by 25% can slip through. The example is 12 fictional sites over four days near Sydney, with one copied day and one site producing at midnight planted in it.</p>
+<p><strong>Passed</strong> means the checks that ran found no reason to hold the file. It does not prove the site exists or the numbers are true: 99% of the sites we invented pass checks like these.</p>
+<p><strong>Held</strong> means look at the source first. It is not a finding of fraud. A single missing interval is enough to hold a site.</p>
+<p class="small">Comparing a site with its neighbours needs at least 10 others nearby with complete data. The weather comparison does not run in the browser. With one site on its own only the file checks run: in our 300-home test, 78% of files inflated by 25% passed those. The example is 12 fictional sites over four days near Sydney, with one copied day and one site producing at midnight planted in it.</p>
 </main>
 <footer><div class="wrap">Research software. It does not certify meters or authorise payment.</div></footer>
 <script src="engine.js"></script>
@@ -63,6 +73,15 @@ h2 { font-size: 1.6rem; margin: 48px 0 14px; }
     $('error').textContent = ''; $('results').replaceChildren(); $('download').disabled = true; report = null;
     $('summary').textContent = message;
   }
+  // The engine's codes in plain words. The downloaded report keeps the codes.
+  const NAMES = { DATA_COMPLETENESS: 'Missing readings', CAPACITY_BOUND: 'More than the panels can make', DAYLIGHT_FLATLINE: 'Flat output in daylight', REPEATED_DAYS: 'Repeated days', NIGHT_OUTPUT: 'Output at night', PEER_YIELD: 'Compared with neighbours', COPIED_SERIES: 'Same as another site', WEATHER_YIELD: 'Compared with sunshine' };
+  const plain = text => text.replace(/^([A-Z_]+):\s*/, (m, code) => (NAMES[code] ? NAMES[code] + '. ' : m)).replace(/\b[A-Z]+_[A-Z_]+\b/g, code => (NAMES[code] || code).toLowerCase());
+  const notRun = r => r.not_run.filter(t => !t.startsWith('WEATHER_YIELD')); // never runs in the browser; said once below the table
+  const outcome = r => {
+    const d = r.data_checks, p = r.peer_comparison;
+    const peers = p.status === 'passed' || p.status === 'findings' ? `Compared with ${p.neighbours} neighbours.` : `Not compared with neighbours: ${p.neighbours ?? 0} usable, at least ${p.required} needed.`;
+    return `${d.run} of ${d.total} file checks ran. ${peers}`;
+  };
   function run() {
     if (loading) return;
     invalidate('Checking…');
@@ -75,25 +94,26 @@ h2 { font-size: 1.6rem; margin: 48px 0 14px; }
       for (const r of report.results) {
         const row = document.createElement('tr');
         const details = [
-          r.findings.length ? r.findings.join('; ') : 'No problem found by the checks that ran.',
-          PolicyLab.screenOutcomeText(r),
-          r.not_checked.length ? 'Evidence missing: ' + r.not_checked.join('; ') : '',
-          r.not_run.length ? 'Not run: ' + r.not_run.join('; ') : ''
+          r.findings.length ? r.findings.map(plain).join(' ') : 'No problem found by the checks that ran.',
+          outcome(r),
+          r.not_checked.length ? 'Information missing: ' + r.not_checked.map(plain).join(' ') : '',
+          notRun(r).length ? 'Could not run: ' + notRun(r).map(plain).join(' ') : ''
         ].filter(Boolean);
-        for (const [i, value] of [r.site_id, r.status, r.total_kwh, details].entries()) {
+        for (const [i, value] of [r.site_id, r.status === 'HOLD' ? 'Held' : 'Passed', r.total_kwh, details].entries()) {
           const cell = document.createElement('td'); if (i === 3) for (const line of value) { const p = document.createElement('p'); p.textContent = line; cell.append(p); } else cell.textContent = value;
           if (i === 1) cell.className = r.status.toLowerCase(); row.append(cell);
         }
         $('results').append(row);
       }
       const held = report.results.filter(r => r.status === 'HOLD').length;
-      $('summary').textContent = `${report.results.length} sites · ${report.results.length - held} PASS · ${held} HOLD`;
-      $('download').disabled = false;
+      $('summary').textContent = `${report.results.length} ${report.results.length === 1 ? 'site' : 'sites'}: ${report.results.length - held} passed, ${held} held`;
+      $('download').disabled = false; $('tablebox').style.removeProperty('--hold');
     } catch (error) { $('error').textContent = error.message; $('summary').textContent = 'This file could not be checked'; }
   }
   async function load(file) {
     if (!file) return;
-    const revision = ++selectionRevision;
+    const revision = ++selectionRevision; $('file').value = '';
+    if (file.size > 25e6) { loading = false; csv = ''; name = file.name; invalidate('File too large'); $('error').textContent = 'Files over 25 MB can freeze the browser. Split the file, or use the command-line toolkit.'; return; }
     loading = true; csv = ''; name = file.name;
     invalidate('Reading selected file…'); $('source').textContent = name; $('rerun').disabled = true;
     // Clear example/shared context so a new file cannot inherit fictional metadata.
@@ -110,8 +130,9 @@ h2 { font-size: 1.6rem; margin: 48px 0 14px; }
   }
   $('file').addEventListener('change', event => load(event.target.files[0]));
   for (const type of ['dragover', 'dragleave', 'drop']) $('drop').addEventListener(type, event => {
-    event.preventDefault(); $('drop').classList.toggle('over', type === 'dragover');
-    if (type === 'drop') load(event.dataTransfer.files[0]);
+    event.preventDefault(); if (type === 'dragleave' && $('drop').contains(event.relatedTarget)) return;
+    $('drop').classList.toggle('over', type === 'dragover');
+    if (type === 'drop') load(event.dataTransfer?.files?.[0]);
   });
   function example() {
     selectionRevision += 1; loading = false; $('rerun').disabled = false;

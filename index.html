@@ -3,407 +3,194 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SolarPunk</title>
-<meta name="claude:search" content="Home page of the SolarPunk project: a year-long solar matching simulator to play with, research results on fake solar data, an energy-backed unit tested on public test networks, working papers and code. White page with a large amber and ink picture of 8,760 hours.">
-<meta name="description" content="SolarPunk checks what clean-energy claims are worth. Try the simulator, try to cheat it, screen a solar file and get the code.">
-<link rel="stylesheet" href="site.css">
-<style>
-.hero { padding-top: clamp(20px, 3vw, 40px); }
-.lead { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px 56px; align-items: end; padding-bottom: 28px; }
-.lead p { font-size: 1.08rem; }
-.year { position: relative; background: var(--dark); }
-.year canvas { display: block; width: 100%; height: clamp(210px, 37vh, 380px); image-rendering: pixelated; cursor: crosshair; touch-action: pan-y; }
-.months { display: grid; grid-template-columns: repeat(12, 1fr); font-size: .84rem; color: var(--soft); padding-top: 6px; }
-.months span { padding-left: 6px; border-left: 1px solid var(--rule); }
-.panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr); gap: 24px 48px; padding-top: 26px; align-items: start; }
-.panel label { display: flex; justify-content: space-between; gap: 12px; font-weight: 650; }
-.panel output { font-variant-numeric: tabular-nums; }
-.panel .small { margin-top: 2px; }
-input[type=range] { appearance: none; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; }
-input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--rule); }
-input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--rule); }
-input[type=range]::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; margin-top: -10px; border-radius: 50%; background: var(--ink); border: 3px solid #fff; box-shadow: 0 0 0 1px var(--soft); }
-input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--ink); border: 3px solid #fff; box-shadow: 0 0 0 1px var(--soft); }
-.verdict { font-size: clamp(1.35rem, 2.1vw, 1.75rem); line-height: 1.2; font-weight: 700; font-stretch: 84%; font-variant-numeric: tabular-nums; margin-bottom: .5em; }
-.share { display: flex; height: 22px; margin: 4px 0 8px; background: var(--dark); }
-.share i { display: block; height: 100%; }
-.keys { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: .92rem; font-variant-numeric: tabular-nums; }
-.keys span::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 7px; background: var(--c); vertical-align: -1px; }
-
-.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 36px 72px; align-items: start; }
-.two h2 { margin-bottom: 20px; }
-.faults { display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; }
-.faults b { display: block; font-weight: 650; margin-bottom: 4px; }
-.bar { display: grid; grid-template-columns: minmax(0, 1fr) 3.6em; gap: 12px; align-items: center; font-size: .95rem; font-variant-numeric: tabular-nums; line-height: 1.3; }
-.bar i { display: block; height: 11px; min-width: 2px; background: var(--c); }
-.key2 { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-bottom: 22px; font-size: .95rem; }
-.key2 span::before { content: ""; display: inline-block; width: 22px; height: 11px; margin-right: 8px; background: var(--c); }
-
-.spkhead { align-items: end; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } .spkhead h2 { margin: 0; }
-.runs { display: grid; gap: 30px; margin-top: 40px; }
-.run { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: 8px 48px; align-items: center; }
-.run + .run { padding-top: 30px; border-top: 1px solid var(--rule); }
-.run .meter { display: grid; gap: 6px; }
-.run .meter div { display: flex; align-items: center; min-height: 38px; padding-inline: 12px; width: var(--w); min-width: max-content; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.kwh { background: var(--sun); }
-.spk { background: var(--ink); color: #fff; }
-.none { background: transparent; box-shadow: inset 0 0 0 1.5px var(--ink); color: var(--ink); }
-
-.papers { margin: 36px 0 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
-.papers li { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.6fr) 8.5em; gap: 8px 48px; padding: 26px 0; border-bottom: 1px solid var(--rule); align-items: start; }
-.papers a { display: inline-block; }
-.papers .small { margin-top: 8px; }
-.papers .go { justify-self: end; font-weight: 650; }
-
-.kit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 72px; margin-top: 36px; }
-.kit h3 { margin-bottom: 8px; }
-.kit ul { margin: 12px 0 0; padding: 0; list-style: none; }
-.kit li { padding: 11px 0; border-top: 1px solid var(--rule); }
-pre { margin: 14px 0; padding: 14px 16px; overflow-x: auto; background: var(--ink); color: #fff; border-radius: 4px; }
-
-.contact { background: var(--sun); }
-.contact .wrap { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px 72px; align-items: end; }
-.contact h2 { margin-bottom: 18px; }
-.contact a { text-decoration-color: var(--ink); }
-.mail { font-size: 1.15rem; font-weight: 650; margin-top: 14px; overflow-wrap: anywhere; }
-
-@media (max-width: 860px) {
-  .lead, .two, .two.spkhead, .contact .wrap, .run { grid-template-columns: minmax(0, 1fr); }
-  .panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .panel .result { grid-column: 1 / -1; grid-row: 1; }
-  .papers li { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .papers .go { justify-self: start; }
-  .kit { grid-template-columns: minmax(0, 1fr); }
-  .contact .wrap { align-items: start; }
-}
-@media (max-width: 520px) {
-  body { font-size: 16px; }
-  pre { font-size: .86rem; }
-  .panel { grid-template-columns: minmax(0, 1fr); }
-  .months span:nth-child(even) { visibility: hidden; }
-  .months span { font-size: .8rem; }
-}
-
-.pick { border: 0; margin: 0 auto; padding-top: 22px; padding-bottom: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.pick legend { font-weight: 650; padding: 0; margin-bottom: 8px; float: left; width: 100%; }
-.pick label { position: relative; display: block; cursor: pointer; }
-.pick input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
-.pick span { display: flex; align-items: center; min-height: 44px; padding: 6px 16px; background: #fff; border-radius: 4px; box-shadow: inset 0 0 0 1.5px #7b8187; }
-.pick input:checked + span { background: var(--ink); color: #fff; box-shadow: none; }
-.pick input:focus-visible + span { outline: 3px solid var(--battery); outline-offset: 3px; }
-.pick.col { flex-direction: column; align-items: stretch; padding: 0; margin: 0; }
-.hero { padding-bottom: 40px; }
-.lab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 36px 72px; margin-top: 40px; align-items: start; }
-.controls { display: grid; gap: 24px; }
-.slab { display: flex; justify-content: space-between; font-weight: 650; }
-#plant { display: block; width: 100%; height: clamp(190px, 28vh, 270px); margin: 20px 0 8px; background: var(--dark); image-rendering: pixelated; }
-#cw { min-height: 3.2em; }
-.meter3 { display: grid; gap: 14px; margin-top: 22px; }
-.meter3 b { display: flex; justify-content: space-between; gap: 12px; font-weight: 650; font-variant-numeric: tabular-nums; }
-.meter3 i { display: block; height: 16px; min-width: 2px; margin-top: 4px; background: var(--c); }
-@media (max-width: 860px) { .lab { grid-template-columns: minmax(0, 1fr); } }
-</style>
+<title>Spend the power nobody can use | SolarPunk</title>
+<meta name="claude:search" content="An interactive simulator for surplus wind and solar power. Put a heat, Bitcoin, AI or hydrogen machine beside a Scottish wind farm or a German solar farm, run it on power with no buyer, and compare the money and coins with a battery. Looks like a light software dashboard with charts.">
+<meta name="description" content="A simulator for wind and solar power that has no buyer. Spend it on the spot and see what it earns, using a year of real British and German data.">
+<link rel="canonical" href="https://spectating101.github.io/solarpunk/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://spectating101.github.io/solarpunk/">
+<meta property="og:title" content="Spend the power nobody can use">
+<meta property="og:description" content="Put a machine beside a wind or solar farm, run it on power that had no buyer, and see what it earns.">
+<meta property="og:image" content="https://spectating101.github.io/solarpunk/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A year of hours at one Shetland wind farm, with the hours of unusable power in orange.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231b2430'/%3E%3Cpath d='M3 12V9h2v3zM7 12V4h2v8zM11 12V7h2v5z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="sim.css"><link rel="stylesheet" href="surplus.css">
 </head>
 <body>
-<header class="wrap top">
-  <a class="brand" href="#top">SolarPunk</a>
-  <nav aria-label="Site"><a href="#simulator">Simulator</a><a href="#cheat">Try to cheat</a><a href="check/index.html">Check a file</a><a href="#papers">Papers</a><a href="#code">Code</a><a href="#contact">Contact</a></nav>
+<header class="bar">
+  <a class="brand" href="index.html">SolarPunk</a>
+  <nav aria-label="Main"><a href="index.html" aria-current="page">Simulator</a><a href="fake.html">Fake a home</a><a href="research/index.html">Research</a><a href="check/index.html">Check a file</a></nav>
 </header>
-
-<main id="top">
-<section class="hero" id="simulator">
-  <div class="wrap lead">
-    <h1>A year’s worth of solar still leaves most hours short.</h1>
-    <p>SolarPunk tests what a clean-energy claim is really worth, and builds a unit of value that can only be issued against electricity somebody independent has confirmed.</p>
-  </div>
-  <div class="year"><canvas id="year" width="365" height="24" role="img" aria-label="Every hour of a year. Each column is a day, with midnight at the top and bottom and noon in the middle. Amber hours are covered by solar, blue by battery, dark hours are not covered."></canvas></div>
-  <div class="months" aria-hidden="true"><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span></div>
-  <fieldset class="wrap pick"><legend>Who uses the power?</legend>
-    <label><input type="radio" name="load" value="flat" checked><span>Data centre, always on</span></label>
-    <label><input type="radio" name="load" value="office"><span>Office, weekdays 8 to 6</span></label>
-  </fieldset>
-  <div class="wrap panel">
-    <div>
-      <label for="solar">Solar built <output id="solarOut" for="solar"></output></label>
-      <input id="solar" type="range" min="0.5" max="3" step="0.1" value="1">
-      <p class="small">1× makes exactly as much in a year as the load uses.</p>
-    </div>
-    <div>
-      <label for="battery">Battery <output id="batteryOut" for="battery"></output></label>
-      <input id="battery" type="range" min="0" max="24" step="1" value="0">
-      <p class="small">How long a full battery could run the load.</p>
-    </div>
-    <div class="result">
-      <p class="verdict" id="verdict" aria-live="polite">Counted by the year: 100% solar. Counted by the hour: 39%.</p>
-      <div class="share" id="share" aria-hidden="true"></div>
-      <div class="keys"><span style="--c:var(--sun)" id="kSun">Solar 39%</span><span style="--c:#6ba4f0" id="kBat">Battery 0%</span><span style="--c:var(--dark)" id="kGap">Not covered 61%</span></div>
-      <p class="small" id="spare" style="margin-top:8px"></p>
-    </div>
-  </div>
-  <div class="wrap"><p class="small" id="hour" style="margin-top:20px;max-width:58ch;min-height:7.5em">Each column is a day and each row an hour, noon in the middle. The steps in October and April are the clocks changing. Real output of 300 rooftop systems near Sydney, July 2012 to June 2013, against modelled demand of the same yearly size. The office runs at 15% outside working hours. Battery loses 10% per round trip.</p></div>
+<main>
+<noscript><p class="fail">This simulator needs JavaScript. The findings below can still be read.</p></noscript>
+<p class="fail" id="fail" hidden>The simulator did not load. Reload the page to try again.</p>
+<section class="intro">
+  <h1>Spend the power nobody can use</h1>
+  <p>On windy days the grid can’t carry all of Scotland’s wind power, so farms are told to switch off. On sunny days Germany has more solar power than buyers. Put a machine beside the farm, use that power on the spot, and see what it makes.</p>
 </section>
 
-<section class="band wash" id="cheat">
-  <div class="wrap">
-    <div class="two spkhead">
-      <h2>Now try to cheat.</h2>
-      <p>This is one real month from an 893 kW solar plant in California. Tamper with it, then choose what evidence comes with it, and see how much SPK gets issued. One SPK stands for one kilowatt-hour.</p>
+<section class="app" aria-label="Simulator">
+  <div class="outcome">
+    <div class="verdict ok" id="verdict"><h2 id="vLabel">After paying for the machine</h2><p class="big"><strong id="vHead">Makes €426,300 a year</strong><span id="payMini"></span></p><p id="vText">It sells €477,800 of heat, costs €51,500 a year and uses 47% of the spare power.<span> It pays for itself in under a year.</span></p></div>
+    <div class="pay" id="pay">
+      <fieldset class="seg proof">
+        <legend>Who measured it?</legend>
+        <div class="track">
+          <label><input type="radio" name="proof" value="meter" checked form="controls"><span>Outside meters</span></label>
+          <label><input type="radio" name="proof" value="file" form="controls"><span>Only the owner</span></label>
+        </div>
+        <p class="note">Test coins only. They have no monetary value and are not for sale.</p>
+      </fieldset>
+      <p class="big"><strong id="payHead">Creates 9,158,117 coins</strong></p><p id="payText">About one for each spare kWh spent, with 5% held back. Behind each coin: 4.7 cents of sales.</p>
     </div>
-    <div class="lab">
-      <div class="controls">
-        <fieldset class="pick col"><legend>What do you do to the file?</legend>
-          <label><input type="radio" name="trick" value="scale" checked><span>Raise every reading</span></label>
-          <label><input type="radio" name="trick" value="copy"><span>Copy the best day over the month</span></label>
-          <label><input type="radio" name="trick" value="noisy"><span>Copy it with small random changes</span></label>
-          <label><input type="radio" name="trick" value="night"><span>Add a little output at night</span></label>
-          <label><input type="radio" name="trick" value="peak"><span>Double one midday</span></label>
-          <label><input type="radio" name="trick" value="twice"><span>Claim an honest month twice</span></label>
-        </fieldset>
-        <div id="scaleBox"><label class="slab" for="scale">Raise by <output id="scaleOut" for="scale"></output></label>
-        <input id="scale" type="range" min="0" max="30" step="1" value="10"></div>
-        <fieldset class="pick col"><legend>What evidence comes with it?</legend>
-          <label><input type="radio" name="proof" value="none"><span>Only your own file</span></label>
-          <label><input type="radio" name="proof" value="own"><span>A total you signed yourself</span></label>
-          <label><input type="radio" name="proof" value="signed" checked><span>A total signed by the utility</span></label>
-        </fieldset>
+    <p class="sr" id="say" role="status"></p>
+  </div>
+
+  <form class="controls" id="controls" autocomplete="off">
+    <fieldset class="list" id="places">
+      <legend>Where is the farm?</legend>
+      <label><input type="radio" name="place" value="hard" checked><span>Scottish wind, hard hit</span></label>
+      <label><input type="radio" name="place" value="usual"><span>British wind, typical</span></label>
+      <label><input type="radio" name="place" value="solar"><span>German solar</span></label>
+      <p class="note" id="placeNote">Viking, Shetland, one of the farms the grid switches off most: 64% of what it could make.</p>
+      <p class="note bad" id="placeFail" role="alert" hidden>That farm’s data did not load. Check your connection and try again.</p>
+    </fieldset>
+    <fieldset class="list">
+      <legend>What do you do with the power?</legend>
+      <label><input type="radio" name="way" value="heat" checked><span>Make heat</span></label>
+      <label><input type="radio" name="way" value="mining"><span>Mine Bitcoin</span></label>
+      <label><input type="radio" name="way" value="compute"><span>Run AI computing</span></label>
+      <label><input type="radio" name="way" value="fuel"><span>Make hydrogen</span></label>
+      <label><input type="radio" name="way" value="battery"><span>Store it in a battery instead</span></label>
+    </fieldset>
+    <div class="field"><label for="mw">Machine size</label><div class="slide"><input type="range" id="mw" min="0.5" max="10" step="0.5" value="3"><output id="mwOut" for="mw" aria-live="off">3 MW</output></div></div>
+    <fieldset class="seg">
+      <legend>The machine</legend>
+      <div class="track">
+        <label><input type="radio" name="owned" value="no" checked><span>Buy it</span></label>
+        <label><input type="radio" name="owned" value="yes"><span>Already own it</span></label>
       </div>
-      <div>
-        <p class="verdict" id="cv" aria-live="polite"></p>
-        <p id="cw"></p>
-        <canvas id="plant" width="31" height="24" role="img" aria-label="Every hour of the month. Each column is a day, noon in the middle. Brighter means more output; red marks hours a check flagged."></canvas>
-        <p class="small">Each column is a day, noon in the middle. Red marks hours a check flagged.</p>
-        <div class="meter3" id="cm"></div>
-      </div>
+    </fieldset>
+    <div class="field"><label for="upTo">Run when power sells for up to</label><div class="slide"><input type="range" id="upTo" min="0" max="80" step="5" value="0"><output id="upOut" for="upTo" aria-live="off">€0</output></div><p class="note" id="upNote">Per MWh. At €0 it runs only on spare power.</p></div>
+    <details class="prices"><summary>Change the prices</summary>
+      <div class="field" id="earnBox"><label for="earn" id="earnLabel">Earns per MWh used</label><div class="num"><span>€</span><input type="number" id="earn" min="0" max="10000" step="1" inputmode="numeric"></div></div>
+      <div class="field"><label for="capex" id="capLabel">Machine price per kW</label><div class="num"><span>€</span><input type="number" id="capex" min="0" max="100000" step="1" inputmode="numeric"></div></div>
+      <button type="button" class="btn" id="restore">Back to sourced prices</button>
+    </details>
+  </form>
+
+  <div class="charts">
+    <div class="c1">
+      <div class="chead"><h2 id="monthTitle">Spare power each month (MWh)</h2><p class="key"><span class="k spent"></span><span id="useKey">Spent</span><span class="k waste"></span>Left unused</p></div>
+      <svg id="months" class="plot" role="img" aria-label="Spare power each month"></svg>
     </div>
-    <p class="small" style="margin-top:30px">A signed total may differ from the file by up to 5%, because real meters disagree a little. SPK is cut by the same margin, so hiding inside it never gets you more SPK than the utility measured. The utility here is simulated: no utility has signed anything for this project yet. Plant data: NREL PVDAQ system 2107, October 2023.</p>
+    <div class="c2">
+      <div class="chead"><h2 id="dayTitle">One day</h2><div class="step"><button type="button" id="prev" aria-label="Previous day"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></button><button type="button" id="nextDay" aria-label="Next day"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button></div><p class="key"><span class="k line"></span><span id="farmKey">Farm output (MW)</span><span class="k free"></span><span id="freeKey">Price at zero or less</span></p></div>
+      <svg id="day" class="plot" role="img" aria-label="Output and price through one day"></svg>
+      <p class="note" id="chartNote">Pick a month above to jump to its biggest spare day, or use the arrows.</p>
+    </div>
+  </div>
+
+  <div class="results">
+    <h2>All five, same farm and size</h2>
+    <ul id="ways" class="checks ways"></ul>
+    <p class="note">Left over each year, after the machine is paid for. One year of real data, and simple machines that switch on and off at once.</p>
   </div>
 </section>
 
-<section class="band">
-  <div class="wrap two">
-    <div>
-      <h2>We invented solar sites. 99% passed inspection.</h2>
-      <p>We made 2,880 months of output for homes that do not exist, using public weather records and other homes’ files. 99.0% passed the usual plausibility checks. Real homes passed 96.6% of the time.</p>
-      <p>So a believable file proves very little. What does catch cheating is a second record the claimant cannot write, such as a signed reading from the utility.</p>
-      <div class="row" style="margin-top:26px"><a class="btn" href="check/index.html">Check your own file</a><a class="btn alt" href="https://github.com/Spectating101/policy-lab/tree/main/docs/research/fabricated_site_benchmark_v1">See the study</a></div>
-    </div>
-    <div>
-      <h3 style="margin-bottom:12px">How often each trick is caught</h3>
-      <div class="key2"><span style="--c:#a7adb3">The file, plus free public checks</span><span style="--c:var(--ink)">The file, plus a second record</span></div>
-      <ul class="faults" id="faults"></ul>
-      <p class="small" style="margin-top:22px">300 real homes, 7,197 test home-months, faults planted by us. Free checks use public weather, daylight hours and neighbouring homes. The second record is simulated, accurate to 2%.</p>
-    </div>
+<section class="exp" id="cheap">
+  <div class="exptext">
+    <h2>Heat is the only use that pays in all three places</h2>
+    <p>A machine only earns while it runs. Beside Viking, a wind farm in Shetland, there was enough switched-off power to run a 3 MW machine for about 3,540 hours in the year. At a typical affected farm it was 800, and at a German solar farm 525.</p>
+    <p class="gap">A boiler is cheap enough to pay for itself in all three. Hydrogen and Bitcoin only do at the hard-hit farm.</p>
+    <p class="gap">The wind also stops. At Viking the longest wait for spare power was 15 days, so a heat customer still needs a second source.</p>
+  </div>
+  <figure>
+    <h3 class="ftitle">Left over each year, 3 MW machine, spare power only</h3>
+    <div class="tablebox flat"><table class="rule places">
+      <thead><tr><th scope="col">Use</th><th scope="col">Scotland, hard hit</th><th scope="col">Britain, typical</th><th scope="col">Germany, solar</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Make heat</th><td class="up">+€426,300</td><td class="up">+€56,400</td><td class="up">+€19,400</td></tr>
+        <tr><th scope="row">Make hydrogen</th><td class="up">+€945,600</td><td>−€328,700</td><td>−€455,900</td></tr>
+        <tr><th scope="row">Mine Bitcoin</th><td class="up">+€175,900</td><td>−€284,500</td><td>−€330,500</td></tr>
+        <tr><th scope="row">Store it in a battery</th><td class="up">+€20,400</td><td>−€95,700</td><td>−€51,700</td></tr>
+        <tr><th scope="row">Run AI computing</th><td>−€721,000</td><td>−€16.2 million</td><td>−€17.8 million</td></tr>
+      </tbody>
+    </table></div>
+    <figcaption>After paying for the machine, at the sourced prices below, with a buyer for everything it makes.</figcaption>
+  </figure>
+</section>
+
+<section class="exp" id="limit">
+  <div class="exptext">
+    <h2>How expensive can the machine be?</h2>
+    <p>This follows the farm, size and run settings you chose above. A machine that waits for spare power has to be cheap enough to stand idle the rest of the time.</p>
+  </div>
+  <figure>
+    <h3 class="ftitle">Machine price against the most it can cost</h3><div id="ratio" class="ratio"></div>
+    <figcaption>The line marks break-even, at sourced prices.</figcaption>
+  </figure></section>
+
+<section class="find" id="coin">
+  <h2>The coin counts extra spending, not generating</h2>
+  <div class="tablebox flat"><table class="rule">
+    <thead><tr><th scope="col">One kWh of power that is</th><th scope="col">Coins</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Spare, and used on top of usual</th><td><b class="yes">1</b></td><td>It had no buyer, and it did something useful in the same hour. About 5% is held back for meter error.</td></tr>
+      <tr><th scope="row">Spare, but you use that much anyway</th><td><b>0</b></td><td>In a British trial, <a href="https://rmetcalfe.net/demand-turnup.html">free power raised use by 31%</a>. The rest would have been used anyway, so it earns nothing.</td></tr>
+      <tr><th scope="row">Spare, and left unused</th><td><b>0</b></td><td>Making power is not enough.</td></tr>
+      <tr><th scope="row">Used, but someone would have bought it</th><td><b>0</b></td><td>The market already paid for it.</td></tr>
+      <tr><th scope="row">Put into a battery</th><td><b>0</b></td><td>It is not spent yet.</td></tr>
+      <tr><th scope="row">Claimed on the owner’s word alone</th><td><b>0</b></td><td>Files are easy to invent. <a href="fake.html">Try it yourself</a>.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="under">Usual means the same meter’s average at that hour, over its last ten days without spare power. Use above and below usual is added up over each full month, so chance ups and downs mostly cancel. Britain’s grid operator uses a <a href="https://www.neso.energy/document/346011/download">similar ten-day average</a> to pay people for cutting use.</p>
+  <p class="under">We tried it on a year of real readings from 299 Australian homes that were offered nothing, so every coin would be a mistake. It paid coins on 4.4 to 4.9% of their use in spare hours. When 50 homes claim together, that falls below 2%. <a href="research/index.html#extra">See the test</a>, including the first version that failed it.</p>
+</section>
+
+<section class="find" id="real">
+  <h2>This has started, on a small scale</h2>
+  <div class="claims">
+    <div><h3>Britain plans to pay for it</h3><p>Its grid operator is preparing <a href="https://www.neso.energy/document/388931/download">contracts for extra demand</a> to soak up wind stuck behind the bottleneck, mainly in Scotland, from 2028. Heating networks and industry can take part. Stand-alone batteries can’t.</p></div>
+    <div><h3>Germany offered 8.2 TWh. 0.04% was taken.</h3><p>A law called “use it instead of switching it off” ran a two-year trial. Only 3.35 GWh was allocated, <a href="https://green-planet-energy.de/fileadmin/docs/publikationen/stellungnahmen/Green_Planet_Energy_Policy_Paper_Nutzen_statt_abregeln_reformieren.pdf">an energy cooperative found</a> from the grid operators’ data.</p></div>
+    <div><h3>Shetland is starting with hot water</h3><p>A housing association there is <a href="https://www.shetnews.co.uk/2026/09/04/housing-association-signs-scheme-turns/">fitting controllers to hot water tanks</a>. They switch on when there is more renewable power than the system can use, and tenants are paid for what they use.</p></div>
   </div>
 </section>
 
-<section class="band" id="spk" style="border-top:1px solid var(--rule)">
-  <div class="wrap">
-    <div class="two spkhead">
-      <h2>SPK: a unit issued only against confirmed electricity.</h2>
-      <p>One SPK stands for one kilowatt-hour, with about 5% held back as a safety margin. We ran it on a month of real readings from 12 solar sites in the United States, three ways.</p>
-    </div>
-    <div class="runs">
-      <div class="run"><div><h3>No independent signature</h3><p class="small">This is where real sites stand today.</p></div><div class="meter"><div class="kwh" style="--w:100%">1,160,004 kWh claimed</div><div class="none" style="--w:max-content">0 SPK issued</div></div></div>
-      <div class="run"><div><h3>Signed by a test authority</h3><p class="small">Six sites pass. Six are held: five have missing readings, one exceeds its stated size.</p></div><div class="meter"><div class="kwh" style="--w:100%">1,160,004 kWh claimed</div><div class="spk" style="--w:75.1%">871,480 SPK issued</div></div></div>
-      <div class="run"><div><h3>Signed, with planted cheats</h3><p class="small">Five sites, every one refused.</p></div><div class="meter"><div class="kwh" style="--w:30.2%">350,387 kWh claimed</div><div class="none" style="--w:max-content">0 SPK issued</div></div></div>
-    </div>
-    <p class="small" style="margin-top:34px">The same signed run gives the same supply on three public test networks: Sepolia, Base Sepolia and Arbitrum Sepolia. SPK is on test networks only. It has no monetary value and is not for sale.</p>
-  </div>
-</section>
-
-<section class="band wash" id="papers">
-  <div class="wrap">
-    <h2>Papers in preparation</h2>
-    <p style="margin-top:18px">Main findings so far. The full papers are still being reviewed and none has been peer reviewed.</p>
-    <ul class="papers">
-      <li><h3>Energy as a constraint, not an anchor</h3><div><p>Bitcoin’s energy cost predicts its returns no better than the calendar does. Solar sized to match a steady load over the year covers about 39% of it hour by hour, for 98 solar farms as for 300 homes.</p></div></li>
-      <li><h3>Plausible is not present</h3><div><p>Public weather data cannot tell you whether a solar site exists. Detectors trained on the same fakes still miss roughly a third of them.</p></div><a class="go" href="https://github.com/Spectating101/policy-lab/tree/main/docs/research/fabricated_site_benchmark_v1">See the data</a></li>
-      <li><h3>Can renewable energy be traded like oil?</h3><div><p>Turning sun and wind into petrol and shipping it costs at least 1.4 to 2.1 times fossil petrol at $100 oil. Charging cars with the same electricity displaces about six times as much petrol.</p></div></li>
-    </ul>
-  </div>
-</section>
-
-<section class="band" id="code">
-  <div class="wrap">
-    <h2>Code, tools and studies</h2>
-    <div class="kit">
-      <div>
-        <h3>Policy Lab, the checking engine</h3>
-        <p>Open source under the MIT licence. It takes evidence and a set of rules, decides how much of a claim is supported, and leaves a record anyone can replay. This runs the full SPK flow on a fictional fleet, with Node 22:</p>
-        <pre><code>git clone https://github.com/Spectating101/policy-lab
-cd policy-lab && npm install
-npm run spk:pipeline:demo</code></pre>
-        <a class="btn" href="https://github.com/Spectating101/policy-lab">Open the repository</a>
-      </div>
-      <div>
-        <h3>Downloads</h3>
-        <ul>
-          <li><a href="https://spectating101.github.io/policy-lab-distribution/policy-lab-verification-0.1.0-rc.2.tgz">Verification toolkit</a>, command line and JavaScript</li>
-          <li><a href="https://spectating101.github.io/policy-lab-distribution/policy-lab-offline-web.zip">File checker for offline use</a>, opens in a browser</li>
-          <li><a href="https://raw.githubusercontent.com/Spectating101/policy-lab-distribution/main/spk_derivatives-0.5.0-py3-none-any.whl">Energy option pricing</a>, Python research package</li>
-        </ul>
-        <h3 style="margin-top:34px">Studies with full results</h3>
-        <ul>
-          <li><a href="https://github.com/Spectating101/policy-lab/tree/main/docs/research/claim_readiness_benchmark_v2">What each kind of evidence catches, 300 homes</a></li>
-          <li><a href="https://github.com/Spectating101/policy-lab/tree/main/docs/research/fabricated_site_benchmark_v1">Solar sites that do not exist</a></li>
-          <li><a href="https://github.com/Spectating101/policy-lab/tree/main/docs/research/spk_mint_leakage_v1">How much SPK a cheat could ever extract</a></li>
-          <li><a href="https://github.com/Spectating101/policy-lab/tree/main/docs/research">Everything else</a></li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="band contact" id="contact">
-  <div class="wrap">
-    <div>
-      <h2>Do you pay against energy data?</h2>
-      <p>If you issue certificates, reward small producers or buy solar portfolios, tell us what evidence you accept today. The project is open to pilots, data partnerships, licensing and research work.</p>
-    </div>
-    <div>
-      <a class="btn" href="https://github.com/Spectating101/solarpunk/issues/new">Start a conversation</a>
-      <p style="margin-top:14px">Opens a public GitHub issue. Leave out anything confidential.</p>
-    </div>
+<section class="find" id="limits">
+  <h2>What this leaves out</h2>
+  <div class="all">
+    <div><h3>About the model</h3><ul>
+      <li>Three farms and one year, December 2025 to November 2026.<span>Each is scaled to 10 MW. The solar farm copies Germany’s national pattern.</span></li>
+      <li>In Britain, spare means switched off by the grid.<span>That is the farm’s own forecast minus the level it was held to. We lowered forecasts that ran above the meters. Hours priced at zero or less also count.</span></li>
+      <li>In Germany, spare means a market price of zero or less.<span>Others still used some of that power for no money. Power that was switched off is not counted.</span></li>
+      <li>The power is free and the farm agrees.<span>British farms are paid to switch off, so they may want a share. By our count from their bids, this year Viking got about £13 per MWh and Lochluichart £90. Permits, land, cables and building work are not included.</span></li>
+      <li>A buyer takes everything it makes.<span>Heat needs a factory or heating network next door, and many wind farms have neither. A customer needing 1 MW all year could get 43% of its heat this way at Viking, but only 10% at Lochluichart.</span></li>
+      <li>Scotland’s surplus may shrink.<span>A new power line to England is <a href="https://www.power-technology.com/?p=382178">due in April 2029</a>, so a quick payback matters.</span></li>
+      <li>The battery only does this one job.<span>It is charged once a day, holds four hours and returns 90%. Real batteries earn from other work too.</span></li>
+    </ul></div>
+    <div><h3>Where the prices come from</h3><ul>
+      <li>Heat: €45 per MWh, €150 per kW<span>Near the gas it replaces, <a href="https://ieefa.org/resources/eu-household-gas-prices-could-rise-further-2027">€43 on average</a> in early 2026. <a href="https://www.theclimatedrive.org/action-library/switch-to-industrial-electric-boilers">Boilers cost €150 to €200</a>.</span></li>
+      <li>Bitcoin: €56 per MWh, €348 per kW<span><a href="https://ziven.io/bitcoin-mining/hashrate">Mining income on 24 December 2026</a> and a <a href="https://hashfloor.com/blog/antminer-s21-review-2026-secondary-market-value">used Antminer S21</a>.</span></li>
+      <li>AI: €1,888 per MWh, €26,231 per kW<span><a href="https://getdeploying.com/gpus/nvidia-h100">Spot rental and server price</a> for H100 chips, rented out every hour they run.</span></li>
+      <li>Hydrogen: €155 per MWh, €1,798 per kW<span>German green hydrogen at <a href="https://brawlstreetjournal.substack.com/p/insulated-from-reality">about €256 per MWh</a>. Chinese equipment costs less than half as much.</span></li>
+      <li>Battery: €524 per kW for four hours<span><a href="https://ember-energy.org/latest-insights/batteries-have-unlocked-the-era-of-anytime-solar/">$140 per kWh</a> in 2025.</span></li>
+    </ul></div>
+    <div><h3>Our own assumptions</h3><ul>
+      <li>Money costs 7% a year, and upkeep is 2% of the machine’s price.<span>Machines last 20 years (heat), 15 (hydrogen, battery), 5 (AI) and 3 (Bitcoin).</span></li>
+      <li>The coin rule is tested code, not a live currency.<span>It creates coins through our contracts on a local test chain. It has not been put on a public network.</span></li>
+      <li>The coin rule can still be fooled.<span>Using less than normal on ordinary days lowers “usual”, and moving a machine onto the meter looks like extra use.</span></li>
+      <li>Nothing here has been peer reviewed.<span>Home readings: Ausgrid, 2012 to 2013. Power data: Bundesnetzagentur, SMARD.de, CC BY 4.0, through <a href="https://energy-charts.info">energy-charts.info</a>. Contains BMRS data © Elexon Limited copyright and database right 2026.</span></li>
+    </ul></div>
   </div>
 </section>
 </main>
-
-<footer><div class="wrap">
-  <p>Research software: it does not certify meters, prove fraud or offer an investment.</p>
-  <p>Solar data: Ausgrid solar home electricity data (CC BY 3.0 AU) and NREL PVDAQ.</p>
-</div></footer>
-
-<script src="hours.js"></script>
-<script src="plant.js"></script>
-<script>
-{
-  const $ = id => document.getElementById(id);
-  const pools = HOURS.split(',').map(s => s ? parseInt(s, 36) : 0);
-  const load = Math.floor(pools.reduce((a, b) => a + b) / pools.length); // flat load equal to a year of 1x solar
-  const cv = $('year'), g = cv.getContext('2d'), img = g.createImageData(365, 24);
-  const dark = [27, 36, 48], sun = [240, 171, 31], bat = [107, 164, 240];
-  const start = Date.UTC(2012, 6, 1);
-  let last = { direct: [], stored: [] };
-  // Demand per hour, always the same yearly total. 1 July 2012 was a Sunday.
-  const shapes = { flat: pools.map(() => 1), office: pools.map((_, i) => { const day = Math.floor(i / 24) % 7, h = i % 24; return day > 0 && day < 6 && h >= 8 && h < 18 ? 1 : .15; }) };
-  const demand = k => { const s = shapes[k], f = load * s.length / s.reduce((a, b) => a + b); return k === 'flat' ? s.map(() => load) : s.map(x => Math.round(x * f)); };
-
-  // Same rules as research/paper_energy_constraint_v3/hourly_year_sim.mjs: 90% round trip, 4-hour power rating.
-  function simulate(mult, hours, use = demand('flat')) {
-    const cap = Math.round(load * hours), power = hours ? Math.round(cap / 4) : 0;
-    let soc = 0, d = 0, o = 0, spare = 0, full = 0, made = 0;
-    const direct = [], stored = [];
-    for (let i = 0; i < pools.length; i++) {
-      const p = pools[i], load = use[i];
-      const x = Math.round(p * mult), a = Math.min(load, x), c = Math.min(x - a, cap - soc, power);
-      soc += c;
-      const u = Math.min(load - a, Math.floor(soc * 900000 / 1000000), power);
-      soc -= Math.ceil(u * 1000000 / 900000);
-      made += x; d += a; o += u; spare += x - a - c; if (a + u >= load) full++;
-      direct.push(a / load); stored.push(u / load);
-    }
-    const n = use.reduce((a, b) => a + b);
-    return { direct, stored, sun: 100 * d / n, bat: 100 * o / n, spare: 100 * spare / made, full: 100 * full / pools.length };
-  }
-
-  function draw() {
-    const m = +$('solar').value, h = +$('battery').value, r = last = simulate(m, h, demand(document.querySelector('[name=load]:checked').value));
-    for (let day = 0; day < 365; day++) for (let hr = 0; hr < 24; hr++) {
-      const i = day * 24 + hr, k = (hr * 365 + day) * 4;
-      for (let c = 0; c < 3; c++) img.data[k + c] = dark[c] + r.direct[i] * (sun[c] - dark[c]) + r.stored[i] * (bat[c] - dark[c]);
-      img.data[k + 3] = 255;
-    }
-    g.putImageData(img, 0, 0);
-    const s = Math.round(r.sun), t = Math.round(r.sun + r.bat);
-    $('solarOut').textContent = m.toFixed(1) + '×';
-    $('batteryOut').textContent = h ? h + (h > 1 ? ' hours' : ' hour') : 'none';
-    $('verdict').textContent = `Counted by the year: ${Math.min(100, Math.round(100 * m))}% solar. Counted by the hour: ${t}%.`;
-    $('spare').textContent = `${Math.round(r.spare)}% of the solar arrives when nothing here can use it.`;
-    $('kSun').textContent = `Solar ${s}%`; $('kBat').textContent = `Battery ${t - s}%`; $('kGap').textContent = `Not covered ${100 - t}%`;
-    $('share').innerHTML = `<i style="width:${r.sun}%;background:var(--sun)"></i><i style="width:${r.bat}%;background:#6ba4f0"></i>`;
-  }
-  $('solar').addEventListener('input', draw); $('battery').addEventListener('input', draw);
-  for (const x of document.querySelectorAll('[name=load]')) x.addEventListener('change', draw);
-
-  const note = $('hour').textContent;
-  cv.addEventListener('pointermove', e => {
-    const b = cv.getBoundingClientRect(), day = Math.min(364, Math.max(0, Math.floor((e.clientX - b.left) / b.width * 365))), hr = Math.min(23, Math.max(0, Math.floor((e.clientY - b.top) / b.height * 24)));
-    const i = day * 24 + hr, date = new Date(start + day * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-    $('hour').textContent = `${date}, ${String(hr).padStart(2, '0')}:00. Solar covers ${Math.round(100 * last.direct[i])}% of this hour, battery ${Math.round(100 * last.stored[i])}%.`;
-  });
-  cv.addEventListener('pointerleave', () => { $('hour').textContent = note; });
-
-  $('faults').innerHTML = [
-    ['Claims 5% more than the file shows', 99.2, 99.2],
-    ['Adds output at night', 100, 100],
-    ['Copies the best day across the month', 98.8, 99.2],
-    ['Copies the best day, then adds small random changes', 68.0, 99.2],
-    ['Uses another home’s readings', 34.1, 94.3],
-    ['Raises every reading by 10%', 7.4, 99.2],
-    ['Raises every reading by 5%', 3.8, 50.6],
-    ['Nothing: an honest claim, held by mistake', 2.2, 1.5]
-  ].map(([n, a, b]) => `<li><b>${n}</b><div class="bar"><i style="width:${a}%;--c:#a7adb3"></i>${a}%</div><div class="bar"><i style="width:${b}%;--c:var(--ink)"></i>${b}%</div></li>`).join('');
-
-  draw();
-}
-</script>
-
-<script>
-{
-  const $ = id => document.getElementById(id), pick = n => document.querySelector(`[name=${n}]:checked`).value;
-  const REAL = PLANT.reduce((a, b) => a + b), CAP = 893, FACTOR = 952380 / 1e6, fmt = n => Math.round(n).toLocaleString('en-US');
-  const night = h => h < 6 || h >= 20, best = PLANT.slice(240, 264);
-  const g = $('plant').getContext('2d'), img = g.createImageData(31, 24);
-
-  // Simplified limits for this one plant. The project's screening engine flags the same tricks on this file and finds nothing in the raised readings.
-  function claim(trick, pct, proof) {
-    const v = PLANT.map((x, i) => {
-      const h = i % 24;
-      if (trick === 'scale') return x * (1 + pct / 100);
-      if (trick === 'copy') return best[h];
-      if (trick === 'noisy') return best[h] * (1 + .03 * Math.sin(i * 12.9898 + 4.1)); // up to 3% either way, repeatable
-      if (trick === 'night') return night(h) ? 5 : x;
-      if (trick === 'peak') return i >= 240 && i < 264 && h >= 10 && h <= 14 ? x * 2 : x;
-      return x;
-    });
-    const flag = new Set(), found = [], total = v.reduce((a, b) => a + b);
-    const over = v.map((x, i) => x > CAP * 1.1 ? i : -1).filter(i => i >= 0);
-    if (over.length) { over.forEach(i => flag.add(i)); found.push(`${over.length} ${over.length > 1 ? 'hours are' : 'hour is'} above what the panels can make.`); }
-    const dark = v.map((x, i) => night(i % 24) && x > 0 ? i : -1).filter(i => i >= 0), dk = dark.reduce((a, i) => a + v[i], 0);
-    if (dk / CAP > 0.006578947368421053 * 31) { dark.forEach(i => flag.add(i)); found.push('The plant reports output in the dark.'); }
-    const days = Array.from({ length: 31 }, (_, d) => v.slice(d * 24, d * 24 + 24).join());
-    const same = days.map((s, d) => days.indexOf(s) !== d ? d : -1).filter(d => d >= 0);
-    if (same.length) { same.forEach(d => { for (let h = 0; h < 24; h++) flag.add(d * 24 + h); }); found.push(`${same.length} days are exact copies of another day.`); }
-    const gap = total / REAL - 1, near = Math.abs(gap) <= .05 + 1e-9;
-    let why;
-    if (found.length) why = found.join(' ') + ' The file gives itself away.';
-    else if (proof === 'none') why = 'Nothing looks wrong in the file, and that is the problem: a believable file proves very little. Without an independent signature, nothing is issued.';
-    else if (proof === 'own') why = 'Nothing looks wrong in the file, but you signed the total with your own key. That is not independent, so it does not count.';
-    else if (!near) why = `Nothing looks wrong in the file. The utility’s total gives it away: you claim ${(gap * 100).toFixed(0)}% more than it measured.`;
-    else if (trick === 'twice') why = 'The month is genuine, but it is already in the ledger. The second claim is refused.';
-    const ok = !why, spk = ok ? Math.floor(total * FACTOR) : 0;
-    if (ok) why = pct ? `You got away with ${pct}%, because that is inside the 5% margin. But the margin was already taken off, so you still get no more SPK than the utility measured.` : 'An honest month. The file and the utility’s total agree, so SPK is issued with about 5% held back.';
-    return { v, flag, total, ok, spk, why };
-  }
-
-  function show() {
-    const trick = pick('trick'), pct = trick === 'scale' ? +$('scale').value : 0, r = claim(trick, pct, pick('proof'));
-    $('scaleBox').hidden = trick !== 'scale'; $('scaleOut').textContent = pct ? pct + '%' : 'nothing (honest)';
-    $('cv').textContent = r.ok ? `${fmt(r.spk)} SPK issued.` : 'Refused. 0 SPK issued.'; $('cw').textContent = r.why;
-    const top = 760;
-    r.v.forEach((x, i) => {
-      const k = ((i % 24) * 31 + Math.floor(i / 24)) * 4, f = r.flag.has(i), s = Math.min(1, x / top), a = f ? [226, 82, 66] : [240, 171, 31], b = f ? [120, 40, 38] : [27, 36, 48];
-      for (let c = 0; c < 3; c++) img.data[k + c] = b[c] + s * (a[c] - b[c]);
-      img.data[k + 3] = 255;
-    });
-    g.putImageData(img, 0, 0);
-    const max = Math.max(r.total, REAL);
-    $('cm').innerHTML = [['Really generated', REAL, 'kWh', '#a7adb3'], ['You claim', r.total, 'kWh', 'var(--sun)'], ['Issued', r.spk, 'SPK', 'var(--ink)']]
-      .map(([n, x, u, c]) => `<div><b><span>${n}</span><span>${fmt(x)} ${u}</span></b><i style="width:${100 * x / max}%;--c:${c}"></i></div>`).join('');
-  }
-  for (const x of document.querySelectorAll('#cheat input')) x.addEventListener('input', show);
-  show();
-}
-</script>
+<footer><p>SolarPunk is an independent project. The code is on <a href="https://github.com/Spectating101/solarpunk">GitHub</a>. This is not financial advice.</p></footer>
+<script type="module" src="surplus.js"></script>
+<script>(function(){function f(){if(!window.surplus)document.getElementById('fail').hidden=false}addEventListener('error',f,true);addEventListener('load',function(){setTimeout(f,3000)})})()</script>
 </body>
 </html>

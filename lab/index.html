@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hourly solar simulator and SPK | SolarPunk</title>
+<meta name="description" content="See which hours of a real year solar and batteries cover, and how SPK is issued only against confirmed electricity.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231b2430'/%3E%3Cpath d='M3 12V9h2v3zM7 12V4h2v8zM11 12V7h2v5z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://spectating101.github.io/solarpunk/lab/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://spectating101.github.io/solarpunk/lab/">
+<meta property="og:title" content="A year’s worth of solar still leaves most hours short">
+<meta property="og:description" content="Counted by the year it is 100% solar. Counted by the hour it is 39%. Try your own mix.">
+<meta property="og:image" content="https://spectating101.github.io/solarpunk/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site.css">
+<style>
+.hero { padding-top: clamp(20px, 3vw, 40px); }
+.lead { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px 56px; align-items: end; padding-bottom: 28px; }
+.lead p { font-size: 1.08rem; }
+.year { position: relative; background: var(--dark); }
+.year canvas { display: block; width: 100%; height: clamp(210px, 37vh, 380px); image-rendering: pixelated; cursor: crosshair; touch-action: pan-y; }
+.months { overflow: hidden; display: grid; grid-template-columns: repeat(12, 1fr); font-size: .84rem; color: var(--soft); padding-top: 6px; }
+.months span { padding-left: 6px; border-left: 1px solid var(--rule); }
+.panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr); gap: 24px 48px; padding-top: 26px; align-items: start; }
+.panel label { display: flex; justify-content: space-between; gap: 12px; font-weight: 650; }
+.panel output { font-variant-numeric: tabular-nums; }
+.panel .small { margin-top: 2px; }
+.share { display: flex; height: 22px; margin: 4px 0 8px; background: var(--dark); }
+.share i { display: block; height: 100%; }
+.keys { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: .92rem; font-variant-numeric: tabular-nums; }
+.keys span::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 7px; background: var(--c); vertical-align: -1px; }
+.runs { display: grid; gap: 30px; margin-top: 40px; }
+.run { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: 8px 48px; align-items: center; }
+.run + .run { padding-top: 30px; border-top: 1px solid var(--rule); }
+.run .meter { display: grid; gap: 6px; }
+.run .meter div { display: flex; align-items: center; min-height: 38px; padding-inline: 12px; width: var(--w); min-width: max-content; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kwh { background: var(--sun); }
+.spk { background: var(--ink); color: #fff; }
+.none { background: transparent; box-shadow: inset 0 0 0 1.5px var(--ink); color: var(--ink); }
+.papers { margin: 36px 0 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
+.papers li { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.6fr) 8.5em; gap: 8px 48px; padding: 26px 0; border-bottom: 1px solid var(--rule); align-items: start; }
+.papers a { display: inline-block; }
+.papers .small { margin-top: 8px; }
+.papers .go { justify-self: end; font-weight: 650; }
+.hero { padding-bottom: 40px; }
+.run .meter .kwh { min-width: 0; }
+.papers li { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
+@media (max-width: 860px) {
+  .lead, .run { grid-template-columns: minmax(0, 1fr); }
+  .panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .panel .result { grid-column: 1 / -1; grid-row: 1; }
+  .papers li { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}
+@media (max-width: 520px) {
+  body { font-size: 16px; }
+  .panel { grid-template-columns: minmax(0, 1fr); }
+  .months span:nth-child(even) { visibility: hidden; }
+  .months span { font-size: .8rem; }
+}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="../index.html">SolarPunk</a><nav aria-label="Main"><a href="../index.html">Simulator</a><a href="../fake.html">Fake a home</a><a href="../research/index.html">Research</a><a href="../check/index.html">Check a file</a></nav></header>
+
+<main>
+<section class="hero" id="simulator">
+  <div class="wrap lead">
+    <h1>A year’s worth of solar still leaves most hours short.</h1>
+    <p>Set how much solar you build and how much you can store, then see which hours it really covers. Below it are SPK, a unit issued only against confirmed electricity, and findings on Bitcoin and petrol.</p>
+  </div>
+  <div class="year"><canvas id="year" width="365" height="24" role="img" aria-label="Every hour of a year. Each column is a day, with midnight at the top and bottom and noon in the middle. Amber hours are covered by solar, blue by battery, dark hours are not covered."></canvas></div>
+  <div class="months" aria-hidden="true"><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span></div>
+  <fieldset class="wrap pick"><legend>Who uses the power?</legend>
+    <label><input type="radio" autocomplete="off" name="load" value="flat" checked><span>Data centre, always on</span></label>
+    <label><input type="radio" autocomplete="off" name="load" value="office"><span>Office, weekdays 8 to 6</span></label>
+  </fieldset>
+  <div class="wrap panel">
+    <div>
+      <label for="solar">Solar built <output aria-live="off" id="solarOut" for="solar"></output></label>
+      <input id="solar" autocomplete="off" type="range" min="0.5" max="3" step="0.1" value="1">
+      <p class="small">1× makes exactly as much in a year as the load uses.</p>
+    </div>
+    <div>
+      <label for="battery">Battery <output aria-live="off" id="batteryOut" for="battery"></output></label>
+      <input id="battery" autocomplete="off" type="range" min="0" max="24" step="1" value="0">
+      <p class="small">How long a full battery could run the load.</p>
+    </div>
+    <div class="result">
+      <p class="verdict" id="verdict" aria-live="polite">Counted by the year: 100% solar. Counted by the hour: 39%.</p>
+      <div class="share" id="share" aria-hidden="true"></div>
+      <div class="keys"><span style="--c:var(--sun)" id="kSun">Solar 39%</span><span style="--c:#6ba4f0" id="kBat">Battery 0%</span><span style="--c:var(--dark)" id="kGap">Not covered 61%</span></div>
+      <p class="small" id="spare" style="margin-top:8px"></p>
+    </div>
+  </div>
+  <div class="wrap"><p class="small" id="hour" style="margin-top:20px;max-width:58ch;min-height:7.5em">Each column is a day and each row an hour, noon in the middle. The steps in October and April are the clocks changing. Real output of 300 rooftop systems near Sydney, July 2012 to June 2013, against modelled demand of the same yearly size. The office runs at 15% outside working hours. Battery loses 10% per round trip.</p></div>
+</section>
+
+<section class="band" id="spk" style="border-top:1px solid var(--rule)">
+  <div class="wrap">
+    <div class="two spkhead">
+      <h2>SPK: a unit issued only against confirmed electricity.</h2>
+      <p>One SPK stands for one kilowatt-hour, with about 5% held back as a safety margin. We ran it on a month of real readings from 12 solar sites in the United States, three ways.</p>
+    </div>
+    <div class="runs">
+      <div class="run"><div><h3>No independent signature</h3><p class="small">This is where real sites stand today.</p></div><div class="meter"><div class="kwh" style="--w:100%">1,160,004 kWh claimed</div><div class="none" style="--w:max-content">0 SPK issued</div></div></div>
+      <div class="run"><div><h3>Signed by a test authority</h3><p class="small">Six sites pass. Six are held: five have missing readings, one exceeds its stated size.</p></div><div class="meter"><div class="kwh" style="--w:100%">1,160,004 kWh claimed</div><div class="spk" style="--w:75.1%">871,480 SPK issued</div></div></div>
+      <div class="run"><div><h3>Signed, with planted cheats</h3><p class="small">Five sites, every one refused.</p></div><div class="meter"><div class="kwh" style="--w:30.2%">350,387 kWh claimed</div><div class="none" style="--w:max-content">0 SPK issued</div></div></div>
+    </div>
+    <p class="small" style="margin-top:34px">The same signed run gives the same supply on three public test networks: Sepolia, Base Sepolia and Arbitrum Sepolia. SPK is on test networks only. It has no monetary value and is not for sale.</p>
+  </div>
+</section>
+
+<section class="band wash" id="papers">
+  <div class="wrap">
+    <h2>Other findings</h2>
+    <p style="margin-top:18px">Each comes from a working paper. Neither has been published or peer reviewed yet.</p>
+    <ul class="papers">
+      <li><h3>Energy as a constraint, not an anchor</h3><div><p>Bitcoin’s energy cost predicts its returns no better than the calendar does. Solar sized to match a steady load over the year covers about 39% of it hour by hour, for 98 solar farms as for 300 homes.</p></div></li>
+      <li><h3>Can renewable energy be traded like oil?</h3><div><p>Turning sun and wind into petrol and shipping it costs at least 1.4 to 2.1 times fossil petrol at $100 oil. Charging cars with the same electricity displaces about six times as much petrol.</p></div></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+  <p>Research software: it does not certify meters, prove fraud or offer an investment.</p>
+  <p>Solar data: Ausgrid solar home electricity data (CC BY 3.0 AU) and NREL PVDAQ.</p>
+</div></footer>
+
+<script src="../hours.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const pools = HOURS.split(',').map(s => s ? parseInt(s, 36) : 0);
+  const load = Math.floor(pools.reduce((a, b) => a + b) / pools.length); // flat load equal to a year of 1x solar
+  const cv = $('year'), g = cv.getContext('2d'), img = g.createImageData(365, 24);
+  const dark = [27, 36, 48], sun = [240, 171, 31], bat = [107, 164, 240];
+  const start = Date.UTC(2012, 6, 1);
+  let last = { direct: [], stored: [] };
+  // Demand per hour, always the same yearly total. 1 July 2012 was a Sunday.
+  const shapes = { flat: pools.map(() => 1), office: pools.map((_, i) => { const day = Math.floor(i / 24) % 7, h = i % 24; return day > 0 && day < 6 && h >= 8 && h < 18 ? 1 : .15; }) };
+  const demand = k => { const s = shapes[k], f = load * s.length / s.reduce((a, b) => a + b); return k === 'flat' ? s.map(() => load) : s.map(x => Math.round(x * f)); };
+
+  // Same rules as research/paper_energy_constraint_v3/hourly_year_sim.mjs: 90% round trip, 4-hour power rating.
+  function simulate(mult, hours, use = demand('flat')) {
+    const cap = Math.round(load * hours), power = hours ? Math.round(cap / 4) : 0;
+    let soc = 0, d = 0, o = 0, spare = 0, full = 0, made = 0;
+    const direct = [], stored = [];
+    for (let i = 0; i < pools.length; i++) {
+      const p = pools[i], load = use[i];
+      const x = Math.round(p * mult), a = Math.min(load, x), c = Math.min(x - a, cap - soc, power);
+      soc += c;
+      const u = Math.min(load - a, Math.floor(soc * 900000 / 1000000), power);
+      soc -= Math.ceil(u * 1000000 / 900000);
+      made += x; d += a; o += u; spare += x - a - c; if (a + u >= load) full++;
+      direct.push(a / load); stored.push(u / load);
+    }
+    const n = use.reduce((a, b) => a + b);
+    return { direct, stored, sun: 100 * d / n, bat: 100 * o / n, spare: 100 * spare / made, full: 100 * full / pools.length };
+  }
+
+  function draw() {
+    const m = +$('solar').value, h = +$('battery').value, r = last = simulate(m, h, demand(document.querySelector('[name=load]:checked').value));
+    for (let day = 0; day < 365; day++) for (let hr = 0; hr < 24; hr++) {
+      const i = day * 24 + hr, k = (hr * 365 + day) * 4;
+      for (let c = 0; c < 3; c++) img.data[k + c] = dark[c] + r.direct[i] * (sun[c] - dark[c]) + r.stored[i] * (bat[c] - dark[c]);
+      img.data[k + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    const s = Math.round(r.sun), t = Math.round(r.sun + r.bat);
+    $('solarOut').textContent = m.toFixed(1) + '×';
+    $('batteryOut').textContent = h ? h + (h > 1 ? ' hours' : ' hour') : 'none';
+    $('verdict').textContent = `Counted by the year: ${Math.min(100, Math.round(100 * m))}% solar. Counted by the hour: ${t}%.`;
+    $('spare').textContent = `${Math.round(r.spare)}% of the solar arrives when nothing here can use it.`;
+    $('kSun').textContent = `Solar ${s}%`; $('kBat').textContent = `Battery ${t - s}%`; $('kGap').textContent = `Not covered ${100 - t}%`;
+    $('share').innerHTML = `<i style="width:${r.sun}%;background:var(--sun)"></i><i style="width:${r.bat}%;background:#6ba4f0"></i>`;
+  }
+  $('solar').addEventListener('input', draw); $('battery').addEventListener('input', draw);
+  for (const x of document.querySelectorAll('[name=load]')) x.addEventListener('change', draw);
+
+  const note = $('hour').textContent;
+  const show = e => {
+    const b = cv.getBoundingClientRect(), day = Math.min(364, Math.max(0, Math.floor((e.clientX - b.left) / b.width * 365))), hr = Math.min(23, Math.max(0, Math.floor((e.clientY - b.top) / b.height * 24)));
+    const i = day * 24 + hr, date = new Date(start + day * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+    $('hour').textContent = `${date}, ${String(hr).padStart(2, '0')}:00. Solar covers ${Math.round(100 * last.direct[i])}% of this hour, battery ${Math.round(100 * last.stored[i])}%.`;
+  };
+  cv.addEventListener('pointermove', show); cv.addEventListener('pointerdown', show);
+  cv.addEventListener('pointerleave', e => { if (e.pointerType === 'touch') return; $('hour').textContent = note; });
+
+  draw();
+}
+</script>
+</body>
+</html>

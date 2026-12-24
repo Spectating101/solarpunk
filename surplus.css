@@ -1,0 +1,25 @@
+:root { --spent: #e0700f; --waste: #c3ccd5; --paid: #2f6fdb; --free: #fdf0e2; }
+.k.spent { background: var(--spent); } .k.waste { background: var(--waste); } .k.free { background: var(--free); outline: 1px solid #e9c9a4; } .k.line { height: 0; border-top: 2px solid var(--ink); border-radius: 0; }
+#day { height: 250px; }
+.ways li { cursor: pointer; grid-template-columns: 1fr auto; } .ways li[aria-current] { box-shadow: inset 3px 0 0 var(--blue); padding-left: 10px; } .ways b { font-variant-numeric: tabular-nums; font-size: .95rem; } .ways small { grid-column: 1 / -1; }
+.ways button { all: unset; cursor: pointer; } .ways button:hover { text-decoration: underline; } .ways button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.prices { border-top: 1px solid var(--line); padding-top: 4px; } .prices summary { cursor: pointer; min-height: 36px; display: flex; align-items: center; font-weight: 650; font-size: .92rem; color: var(--blue); } .prices .field { margin: 6px 0 10px; }
+.num { display: flex; align-items: center; gap: 6px; } .num input { font: inherit; width: 100%; min-height: 40px; padding: 0 8px; border: 1px solid var(--edge); border-radius: 6px; background: #fff; color: var(--ink); }
+.prices .btn { width: 100%; }
+.exptext .gap { margin-top: 14px; }
+.ratio { display: grid; gap: 14px; position: relative; } .ratio > div { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 14px; align-items: center; } .ratio .bar1 { display: grid; grid-template-columns: minmax(0, 1fr) 6.6em; gap: 10px; align-items: center; } .ratio .lane { position: relative; height: 26px; background: var(--panel); } .ratio i { position: absolute; inset: 0 auto 0 0; border-radius: 2px; min-width: 2px; } .ratio .one { position: absolute; top: -7px; bottom: -7px; width: 2px; background: var(--ink); } .ratio b { font-variant-numeric: tabular-nums; font-weight: 650; }
+.ratio .good i { background: var(--good); } .ratio .bad i { background: #7d8c9b; } .ratio h3 { font-size: 1rem; }
+.flat { margin-top: 0; } .rule td, .rule thead th + th { width: auto; } .rule td:nth-child(2) { width: 5em; font-variant-numeric: tabular-nums; } .rule tbody th { width: 38%; font-weight: 650; } .rule .yes { color: var(--good); font-size: 1.12rem; }
+.find > h2 { max-width: 34ch; text-wrap: balance; }
+@media (max-width: 1120px) { .ways { columns: 1; } }
+@media (max-width: 760px) { #day { height: 210px; } .ratio > div { grid-template-columns: minmax(0, 1fr); gap: 4px; } .rule tbody th { width: 40%; } .rule td:nth-child(2) { width: 3em; } .ways li, .prices summary { min-height: 44px; } .num input { min-height: 44px; } }
+.ftitle { margin-bottom: 14px; } .ratio b { white-space: nowrap; }
+@media (max-width: 760px) { .all li span a { display: inline; min-height: 0; } }
+.places td, .places td:nth-child(2) { width: auto; font-variant-numeric: tabular-nums; white-space: nowrap; } .places td.up { color: var(--good); font-weight: 650; } .places tbody th { width: auto; }
+.under { max-width: 58ch; margin-top: 14px; color: var(--soft); } .note.bad { color: var(--bad, #a3271b); }
+#placeNote { min-height: 4.3em; } #upNote { min-height: 4.3em; }
+@media (max-width: 760px) { #vText span { display: none; } #placeNote { min-height: 2.9em; } #upNote { min-height: 2.9em; } }
+.exp h2, .claims h3, .ftitle { text-wrap: balance; } .exp > * { min-width: 0; } .places { width: 100%; }
+@media (max-width: 1000px) { #cheap { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .places th, .places td { padding-inline: 6px; font-size: .84rem; } .places td { white-space: normal; } }
+#cheap { padding-bottom: 28px; } #limit { padding-top: 36px; }
