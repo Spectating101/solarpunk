@@ -1,0 +1,14 @@
+// The coin rule, unchanged, on the London homes. usage: node rule.mjs DIR [mask-high]
+import fs from 'node:fs';import { measureExtra, blankRuns, coinsFor } from '../../measure/measure.js';
+const D=process.argv[2]+'/',hide=process.argv[3]==='mask-high',m=JSON.parse(fs.readFileSync(D+'meta.json')),b=fs.readFileSync(D+'half.bin'),U=new Int32Array(b.buffer,b.byteOffset,b.length/4),H=m.hours,N=2*H,t0=Date.UTC(2012,10,1);
+const name=Array.from({length:H},(_,h)=>new Date(t0+h*36e5).toISOString().slice(0,13)),from=61*24,priced=[],flat=[];m.tou.forEach((x,i)=>(x?priced:flat).push(i));
+let seed=20261225;const rnd=()=>{seed=(seed+0x6d2b79f5)|0;let t=Math.imul(seed^(seed>>>15),1|seed);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function run(ids){const rows=[];for(let h=0;h<H;h++){let u=0,f=0,on=false,hi=false;for(const k of[2*h,2*h+1]){let s=0;for(const i of ids)s+=U[i*N+k];u+=s;if(m.low[k]){on=true;f+=s}if(m.high[k])hi=true}rows.push({period:name[h],used_wh:u,spare_wh:on?Math.max(1,f):0,hi:hi&&!on})}
+  // mask-high: hours at the high price are treated as unusable for "usual" but never claimed.
+  const seen=hide?rows.map(r=>r.hi?{...r,spare_wh:1}:r):rows,claim=rows.slice(from).filter(r=>r.spare_wh>0),r=measureExtra(claim,new Map(seen.map(x=>[x.period,x])),'2012-11-01'),s=k=>r.months.reduce((a,x)=>a+x[k],0),bl=blankRuns(rows,from),sh=bl.map(x=>x.net_wh/x.usual_wh);
+  const own=s('net_wh')/s('usual_wh');return{own,paid:r.matchedWh/s('used_wh'),coins:coinsFor(r.matchedWh),kwh:s('net_wh')/1000,lo:Math.min(...sh),hi:Math.max(...sh),clear:own>0&&own>Math.max(...sh),n:bl.length,unknown:r.unknownHours,months:r.months.map(x=>+(100*x.net_wh/x.usual_wh).toFixed(1))}}
+const pc=x=>(100*x).toFixed(1)+'%',show=(n,r)=>console.log(n,'| extra',pc(r.own),'| coins on',pc(r.paid),'of use,',r.coins,'coins | chance',pc(r.lo),'to',pc(r.hi),`(${r.n})`,'|',r.clear?'CLEAR':'not clear','| by month',r.months.join(' '));
+console.log(hide?'== high-price hours left out of usual':'== rule as it stands','| priced homes',priced.length,'flat',flat.length);show('all priced',run(priced));show('all flat  ',run(flat));
+const groups=(ids,k,max)=>{const a=mix(ids),o=[];for(let i=0;i+k<=a.length&&o.length<max;i+=k)o.push(run(a.slice(i,i+k)));return o},med=a=>[...a].sort((x,y)=>x-y)[a.length>>1];
+for(const[k,max]of[[50,20],[10,40],[1,150]])for(const[n,ids]of[['priced',priced],['flat',flat]]){const g=groups(ids,k,max);if(g.length)console.log(`groups of ${k}, ${n}: clear ${g.filter(x=>x.clear).length} of ${g.length} | middle extra ${pc(med(g.map(x=>x.own)))} | middle coins on ${pc(med(g.map(x=>x.paid)))} of use | total coins on ${pc(g.reduce((a,x)=>a+x.coins,0)/g.reduce((a,x)=>a+x.coins/x.paid,0)||0)}`)}

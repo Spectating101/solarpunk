@@ -25,6 +25,7 @@ Static files, no build step: `python3 -m http.server` in this folder.
 ## Studies in this repository
 
 - `studies/usual-use/`: does the coin rule pay people who did nothing? Compared with OpenDSM on real homes.
+- `studies/london/`: the rule on 914 London homes that really were offered cheap hours. It finds them, and counts too much.
 - `studies/chance/`: how often the Measure page is fooled by chance.
 - `studies/scottish-wind/`: how many hours a machine could run on switched-off British wind.
 - `studies/day-spike/`: why a sunny day after rain looks like fraud.
