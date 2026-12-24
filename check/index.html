@@ -30,7 +30,14 @@ details { margin: 0 0 24px; } summary { cursor: pointer; font-weight: 650; min-h
 caption { text-align: left; font-size: 1.3rem; font-weight: 700; padding-bottom: 12px; }
 th, td { padding: 12px 16px 12px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); } th { border-bottom: 2px solid var(--ink); } td:last-child { min-width: 300px; font-size: .92rem; color: var(--soft); }
 td p { margin: 0 0 4px; } td p:first-child { color: var(--ink); font-size: 1rem; } td:first-child { white-space: nowrap; }
-.pass { color: var(--good); font-weight: 750; } .hold { color: var(--bad); font-weight: 750; } #error { color: var(--bad); white-space: pre-wrap; }
+.pass { color: var(--good); font-weight: 750; } .hold { color: var(--bad); font-weight: 750; } .pass p:first-child { color: var(--good); } .hold p:first-child { color: var(--bad); } .part p:first-child { font-weight: 750; } .part p + p { font-size: .92rem; } #error { color: var(--bad); white-space: pre-wrap; }
+@media (max-width: 640px) {
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tbody tr { display: grid; grid-template-columns: 1fr 1.4fr 6.6em; column-gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+  td, td:last-child { min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; } td:first-child { white-space: normal; } td:last-child { grid-column: 1 / -1; padding-top: 8px; }
+  td:nth-child(3) { text-align: right; } td:nth-child(3)::after { content: " kWh"; } summary, caption { max-width: 100%; }
+  table, tbody, caption { display: block; }
+}
 #source { min-height: 1.5em; } h2 { font-size: 1.6rem; margin: 48px 0 14px; }
 </style>
 </head>
@@ -61,6 +68,8 @@ td p { margin: 0 0 4px; } td p:first-child { color: var(--ink); font-size: 1rem;
 <h2>Reading the result</h2>
 <p><strong>Passed</strong> means the checks that ran found no reason to hold the file. It does not prove the site exists or the numbers are true: 99% of the sites we invented pass checks like these.</p>
 <p><strong>Held</strong> means look at the source first. It is not a finding of fraud. A single missing interval is enough to hold a site.</p>
+<p><strong>No problem found</strong> means the checks that ran were clean but some could not run, usually because there were too few neighbours to compare with. The downloaded report marks these <code>HOLD</code> as well, because a check that did not run cannot clear a site.</p>
+<p><strong>Not checked</strong> means the location, size or UTC offset is missing, so nothing ran.</p>
 <p class="small">Comparing a site with its neighbours needs at least 10 others nearby with complete data. The weather comparison does not run in the browser. With one site on its own only the file checks run: in our 300-home test, 78% of files inflated by 25% passed those. The example is 12 fictional sites over four days near Sydney, with one copied day and one site producing at midnight planted in it.</p>
 </main>
 <footer><div class="wrap">Research software. It does not certify meters or authorise payment.</div></footer>
@@ -82,6 +91,20 @@ td p { margin: 0 0 4px; } td p:first-child { color: var(--ink); font-size: 1rem;
     const peers = p.status === 'passed' || p.status === 'findings' ? `Compared with ${p.neighbours} neighbours.` : `Not compared with neighbours: ${p.neighbours ?? 0} usable, at least ${p.required} needed.`;
     return `${d.run} of ${d.total} file checks ran. ${peers}`;
   };
+  // The engine marks a site HOLD both when a check finds something and when a check could not run. Say which.
+  const verdict = r => {
+    if (r.status !== 'HOLD') return ['pass', 'Passed'];
+    if (r.findings.length) return ['hold', 'Held'];
+    if (!r.data_checks.run) return ['part', 'Not checked', 'Details are missing'];
+    const others = r.data_checks.unavailable_checks.filter(id => id !== 'COPIED_SERIES').length;
+    return ['part', 'No problem found', others || r.peer_comparison.status === 'passed' ? 'Not fully checked' : 'Not compared with neighbours'];
+  };
+  const FIELDS = { lat: 'latitude', lon: 'longitude', capacity_kw: 'capacity', utc_offset_hours: 'UTC offset' };
+  // Which details are missing, once each; any other reason is shown as the engine wrote it.
+  const missing = r => {
+    const text = r.not_checked.join(' '), names = contextKeys.filter(key => new RegExp(`: ${key}\\b`).test(text)).map(key => FIELDS[key]);
+    return names.length ? `Missing: ${names.join(', ')}.` : r.not_checked.map(plain).join(' ');
+  };
   function run() {
     if (loading) return;
     invalidate('Checking…');
@@ -93,20 +116,23 @@ td p { margin: 0 0 4px; } td p:first-child { color: var(--ink); font-size: 1rem;
       report = PolicyLab.screenCsv(csv, options);
       for (const r of report.results) {
         const row = document.createElement('tr');
-        const details = [
+        const details = !r.findings.length && !r.data_checks.run ? [
+          'No check could run. Fill in “Location, size and units for your file” above, then check again.', missing(r)
+        ].filter(Boolean) : [
           r.findings.length ? r.findings.map(plain).join(' ') : 'No problem found by the checks that ran.',
           outcome(r),
           r.not_checked.length ? 'Information missing: ' + r.not_checked.map(plain).join(' ') : '',
           notRun(r).length ? 'Could not run: ' + notRun(r).map(plain).join(' ') : ''
         ].filter(Boolean);
-        for (const [i, value] of [r.site_id, r.status === 'HOLD' ? 'Held' : 'Passed', r.total_kwh, details].entries()) {
-          const cell = document.createElement('td'); if (i === 3) for (const line of value) { const p = document.createElement('p'); p.textContent = line; cell.append(p); } else cell.textContent = value;
-          if (i === 1) cell.className = r.status.toLowerCase(); row.append(cell);
+        for (const [i, value] of [r.site_id, verdict(r).slice(1), r.total_kwh, details].entries()) {
+          const cell = document.createElement('td'); if (Array.isArray(value)) for (const line of value) { const p = document.createElement('p'); p.textContent = line; cell.append(p); } else cell.textContent = value;
+          if (i === 1) cell.className = verdict(r)[0]; row.append(cell);
         }
         $('results').append(row);
       }
-      const held = report.results.filter(r => r.status === 'HOLD').length;
-      $('summary').textContent = `${report.results.length} ${report.results.length === 1 ? 'site' : 'sites'}: ${report.results.length - held} passed, ${held} held`;
+      const count = name => report.results.filter(r => verdict(r)[1] === name).length;
+      const parts = [[count('Passed'), 'passed'], [count('Held'), 'held'], [count('No problem found'), 'with no problem found but not fully checked'], [count('Not checked'), 'not checked']];
+      $('summary').textContent = `${report.results.length} ${report.results.length === 1 ? 'site' : 'sites'}: ${parts.filter(([n]) => n).map(([n, text]) => `${n} ${text}`).join(', ')}`;
       $('download').disabled = false; $('tablebox').style.removeProperty('--hold');
     } catch (error) { $('error').textContent = error.message; $('summary').textContent = 'This file could not be checked'; }
   }
