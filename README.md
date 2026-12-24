@@ -5,13 +5,16 @@
 Wind and solar farms are often switched off, or paid nothing, because nobody can use the power at that moment. This project asks what happens if you spend it on the spot instead of storing it, and how anyone could prove that you did.
 
 - **Simulator** (front page): put a boiler, a Bitcoin miner, AI chips or a hydrogen plant beside a Scottish wind farm or a German solar farm. Run it on a year of power that had no buyer and compare it with a battery.
-- **The coin rule:** a test coin is created only for power that was spare, was used in the same hour, and came on top of what that meter usually uses, added up over a whole month. The readable version is `coins` in `spend.js`.
+- **The coin rule:** a test coin is created only for power that was spare, was used in the same hour, and came on top of what that meter usually uses, added up over a whole month. The code is `measure/measure.js`, the same file the engine runs.
+- **Measure** (`measure/`): give it your own meter readings and the hours when power was spare. It works out how much extra was used, tests that against chance, and says how many test coins it would make. Nothing is uploaded.
 - **Fake a home** (`fake.html`): tamper with solar readings and see which checks notice.
 - **Research** (`research/`): eight studies, each with the predictions that turned out wrong.
 - **Check a file** (`check/`): screen your own solar CSV in the browser. Nothing is uploaded.
 - **Other tools:** sudden jumps (`spikes/`, and the small Python tool in `python/`) and the hourly solar simulator (`lab/`).
 
-The checking engine is in [policy-lab](https://github.com/Spectating101/policy-lab). The coin rule is not in its public release yet.
+The checking engine is in [policy-lab](https://github.com/Spectating101/policy-lab). It holds the full coin rule (`surplus-spend`) and a command-line version of the Measure page.
+
+The first public run of the rule is [on the Sepolia test network](https://sepolia.etherscan.io/tx/0xffcd7ea74efb0226a5ef3dd5b9a9fee5be9e09a0d3b024f68163e9d4ed2d4f22): 567,581 test coins for November 2026. The spare power was real, the boiler that used it was a model, and this project signed for both records itself.
 
 The coin exists only in tests. It has no monetary value and is not for sale. The outside meter records shown here are simulated, and no utility has signed anything for this project. Nothing has been peer reviewed. This is not financial advice.
 
@@ -22,6 +25,7 @@ Static files, no build step: `python3 -m http.server` in this folder.
 ## Studies in this repository
 
 - `studies/usual-use/`: does the coin rule pay people who did nothing? Compared with OpenDSM on real homes.
+- `studies/chance/`: how often the Measure page is fooled by chance.
 - `studies/scottish-wind/`: how many hours a machine could run on switched-off British wind.
 - `studies/day-spike/`: why a sunny day after rain looks like fraud.
 

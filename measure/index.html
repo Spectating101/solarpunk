@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Measure extra use | SolarPunk</title>
+<meta name="description" content="How much more power did people use because it was spare? Work it out from meter readings, in your browser. Nothing is uploaded.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231b2430'/%3E%3Cpath d='M3 12V9h2v3zM7 12V4h2v8zM11 12V7h2v5z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://spectating101.github.io/solarpunk/measure/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://spectating101.github.io/solarpunk/measure/">
+<meta property="og:title" content="Did people really use the spare power?">
+<meta property="og:description" content="Measure extra use from meter readings, and see whether it beats chance. Nothing is uploaded.">
+<meta property="og:image" content="https://spectating101.github.io/solarpunk/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site.css">
+<style>
+main { padding-block: 28px 80px; }
+.intro { max-width: 62ch; margin-bottom: 24px; } h1 { margin-bottom: 12px; }
+.tool { display: grid; grid-template-columns: minmax(270px, 1fr) minmax(0, 2.1fr); gap: 28px 48px; align-items: start; }
+.panel { background: var(--wash); border-radius: 10px; padding: 20px; display: grid; gap: 20px; }
+.panel.over { outline: 3px solid var(--battery); }
+.panel label.file { font-weight: 650; display: block; margin-bottom: 8px; }
+input[type=file] { font: inherit; max-width: 100%; min-height: 44px; }
+input::file-selector-button { font: inherit; font-weight: 650; min-height: 44px; margin-right: 12px; padding: 0 16px; border: 0; border-radius: 7px; background: var(--battery); color: #fff; cursor: pointer; }
+.panel .row { gap: 8px; } .panel .small { margin: 0; }
+#source { font-weight: 650; overflow-wrap: anywhere; margin: 0; } #error { color: var(--bad); margin: 0; font-weight: 650; } #error:empty { display: none; }
+.big { font-size: 2.1rem; line-height: 1.1; font-weight: 700; margin-bottom: 8px; font-variant-numeric: tabular-nums; text-wrap: balance; }
+.says { font-size: 1.12rem; } .says.good { color: var(--good); } .says.bad { color: var(--bad); }
+.out > * + * { margin-top: 32px; } .out h2 { font-size: 1.25rem; margin-bottom: 10px; }
+#strip { display: block; width: 100%; height: auto; } #strip text { font: 13px Archivo, Arial, sans-serif; fill: var(--soft); } #strip .me { font-weight: 700; font-size: 14px; fill: var(--battery); }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } th, td { padding: 10px 12px 10px 0; text-align: right; border-bottom: 1px solid var(--rule); } th:first-child, td:first-child { text-align: left; } thead th { border-bottom: 2px solid var(--ink); vertical-align: bottom; }
+.pay { background: var(--dark); color: #fff; border-radius: 10px; padding: 20px 22px; } .pay p { margin: 0; } .pay .big { margin-bottom: 6px; } .pay .small { color: #c9d2dc; margin-top: 10px; }
+.notes { margin-top: 56px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 28px 48px; } .notes h2 { font-size: 1.25rem; margin-bottom: 10px; } .notes pre { background: var(--wash); padding: 12px 14px; border-radius: 8px; overflow-x: auto; font-size: .85rem; line-height: 1.5; }
+@media (max-width: 800px) { .tool { grid-template-columns: minmax(0, 1fr); } .big { font-size: 1.75rem; } }
+@media (max-width: 480px) { th, td { padding-right: 8px; font-size: .92rem; } }
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="../index.html">SolarPunk</a><nav aria-label="Main"><a href="../index.html">Simulator</a><a href="../measure/index.html" aria-current="page">Measure</a><a href="../fake.html">Fake<span> a home</span></a><a href="../research/index.html">Research</a><a href="../check/index.html">Check<span> a file</span></a></nav></header>
+<main class="wrap">
+<h1>Did people really use the spare power?</h1>
+<p class="intro">Give it meter readings and the hours when power was spare. It works out how much extra was used, whether that beats chance, and how many test coins it would make. It runs in this browser and nothing is uploaded.</p>
+<noscript><p style="color:var(--bad)">This tool needs JavaScript to run.</p></noscript>
+<div class="tool">
+  <div class="panel" id="panel">
+    <div><label class="file" for="file">Choose a CSV, or drop it here</label><input id="file" type="file" accept=".csv,text/csv"></div>
+    <p id="source">Six made-up homes</p><p id="error" role="alert"></p>
+    <div class="row"><button type="button" class="btn alt" id="example">Load the example</button><a class="btn alt" href="example.csv" download>Download it</a></div>
+    <fieldset class="pick col"><legend>Who recorded the readings?</legend>
+      <label><input type="radio" name="who" value="own" checked><span>I did</span></label>
+      <label><input type="radio" name="who" value="outside"><span>Someone independent</span></label>
+    </fieldset>
+    <p class="small">For example the electricity supplier for the use, and the grid operator for the spare hours. This page takes your word for it. The real rule needs both records.</p>
+  </div>
+  <div class="out" id="out">
+    <section aria-live="polite"><p class="big" id="head">Working it out…</p><p class="says" id="says"></p><p class="small" id="care"></p></section>
+    <section id="chance"><h2>Is it more than chance?</h2><svg id="strip" viewBox="0 0 640 132" role="img" aria-label=""></svg><p class="small" id="chanceNote"></p></section>
+    <section><h2>Month by month</h2><table><thead><tr><th scope="col">Month</th><th scope="col">Spare hours</th><th scope="col">Used, kWh</th><th scope="col">Usual, kWh</th><th scope="col">Extra, kWh</th></tr></thead><tbody id="months"></tbody></table><p class="small" id="left" style="margin-top:10px"></p></section>
+    <section class="pay"><p class="big" id="coins"></p><p id="coinsWhy"></p><p class="small">Test coins only. They have no monetary value and are not for sale.</p></section>
+    <div class="row"><button type="button" class="btn" id="save" disabled>Download the result</button></div>
+  </div>
+</div>
+<div class="notes">
+  <section><h2>What the file needs</h2>
+<pre><code>timestamp,spare_kwh,home 1,home 2
+2026-03-01T00:00Z,14.2,0.61,0.44
+2026-03-01T01:00Z,0,0.32,0.40</code></pre>
+  <p>One column of kWh for each home or machine. If you only know when power was spare, use a <code>spare</code> column with 1 or 0. Half-hours work too.</p>
+  <p>It needs every hour of at least one full calendar month, and about two weeks before it. Times need <code>Z</code> or a UTC offset.</p></section>
+  <section><h2>How it works</h2>
+  <p>Usual is the average at that hour over the last ten days with nothing spare. Extra and shortfall are added up over each month, so ups and downs cancel.</p>
+  <p>To test for chance, it moves your spare hours to other days when nothing was offered and does the same sum. If the real answer isn’t higher than every one of those, it says so.</p></section>
+  <section><h2>How far to trust it</h2>
+  <p>We tried it on 299 real homes that were offered nothing. Over a full year, 3 of 300 tests wrongly came out clear. For one home over one to three months it was up to 9 in 100.</p>
+  <p>It misses a real 31% rise in about half of single homes on short claims. Groups of 50 over a year came out right every time.</p>
+  <p>It can’t see someone using less on ordinary days to look better later, or a machine moved onto the meter.</p></section>
+</div>
+</main>
+<footer><div class="wrap">Research software. It does not certify meters or authorise payment. The same code runs in <a href="https://github.com/Spectating101/policy-lab">Policy Lab</a>.</div></footer>
+<script type="module">
+import { measureFile } from './measure.js';
+const $ = id => document.getElementById(id), num = (x, d = 0) => x.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d }), kwh = wh => num(wh / 1000, Math.abs(wh) < 1e5 ? 1 : 0), pct = x => `${num(100 * x, Math.abs(x) < 0.1 ? 1 : 0)}%`;
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+let m = null, turn = 0;
+const SAYS = {
+  clear: ['good', 'Chance never gave that much on days with nothing spare.'],
+  within_chance: ['bad', 'That could be chance. Days with nothing spare moved just as much.'],
+  none: ['bad', 'They used no more than they normally would.'],
+  normally_off: ['', 'This meter normally reads zero at these hours, so all of it is extra. The test for chance doesn’t apply.'],
+  not_enough_days: ['', 'There are too few comparable days to say whether this is chance.'],
+  no_spare_hours: ['bad', 'No spare hour could be judged. Each needs ten earlier days at that hour with nothing spare.'],
+};
+function strip() {
+  const show = m && m.blank_shares.length >= 10 && m.extra_share !== null; $('chance').hidden = !show; if (!show) return;
+  const W = Math.max(280, $('chance').clientWidth), all = [...m.blank_shares, m.extra_share, 0], lo = Math.min(...all), hi = Math.max(...all), pad = (hi - lo) * 0.08 || 0.01, x = v => 12 + ((v - lo + pad) / (hi - lo + 2 * pad)) * (W - 24);
+  // Dots go in columns 11 px wide, so they stack straight up.
+  const zero = x(0), columns = new Map(), dots = m.blank_shares.map(v => { const c = Math.round((x(v) - zero) / 11), row = columns.get(c) ?? 0; columns.set(c, row + 1); return [zero + c * 11, row]; }), top = Math.max(...dots.map(d => d[1])), base = Math.max(74, 40 + top * 11), H = base + 34;
+  const X = x(m.extra_share), side = X > W - 90 ? 'end' : X < 90 ? 'start' : 'middle', clear = m.verdict === 'clear', ly = clear ? base - 18 : 16;
+  $('strip').setAttribute('viewBox', `0 0 ${W} ${H}`);
+  $('strip').innerHTML = `<line x1="4" x2="${W - 4}" y1="${base + 8}" y2="${base + 8}" stroke="#51606f"/><line x1="${zero}" x2="${zero}" y1="${base + 8}" y2="${base + 15}" stroke="#51606f"/><text x="${zero}" y="${base + 30}" text-anchor="middle">usual</text>${dots.map(([cx, row]) => `<circle cx="${cx.toFixed(1)}" cy="${base - row * 11}" r="5" fill="#7f8c99"/>`).join('')}${clear ? '' : `<line x1="${X}" x2="${X}" y1="22" y2="${base}" stroke="#1f5fd0" stroke-width="2"/>`}<circle cx="${X}" cy="${base}" r="8" fill="#1f5fd0" stroke="#fff" stroke-width="2"/><text class="me" x="${side === 'end' ? Math.min(W - 4, X + 8) : side === 'start' ? Math.max(4, X - 8) : X}" y="${ly}" text-anchor="${side}">Spare hours: ${m.extra_share >= 0 ? '+' : '−'}${pct(Math.abs(m.extra_share))}</text>`;
+  $('strip').setAttribute('aria-label', `Real spare hours: ${pct(m.extra_share)} from usual. The same sum on ${m.blank_shares.length} sets of days with nothing spare: ${pct(Math.min(...m.blank_shares))} to ${pct(Math.max(...m.blank_shares))}.`);
+  $('chanceNote').textContent = `Each grey dot is the same sum on days with nothing spare (${m.blank_shares.length} tries). They should sit near usual. On those days the rule would have paid for ${pct(m.paid_by_chance)} of use by mistake.`;
+}
+function draw() {
+  const up = m.total.net_wh > 0, [tone, words] = SAYS[m.verdict], outside = document.querySelector('[name=who]:checked').value === 'outside';
+  $('head').textContent = up ? `${kwh(m.total.net_wh)} kWh extra${m.extra_share === null ? '' : `, ${pct(m.extra_share)} above usual`}` : 'No extra use';
+  $('says').textContent = words; $('says').className = `says ${tone}`;
+  $('care').textContent = m.verdict === 'clear' && m.homes.length === 1 && m.extra.months.length < 12 ? 'With one home and less than a year, up to 9 in 100 homes that changed nothing also come out clear. A group or a full year is surer.' : '';
+  strip();
+  $('months').replaceChildren(...m.extra.months.map(r => { const tr = document.createElement('tr'), [y, k] = r.month.split('-'); [`${MONTHS[k - 1]} ${y}`, num(r.hours), kwh(r.used_wh), kwh(r.usual_wh), kwh(r.net_wh).replace('-', '−')].forEach((v, i) => { const c = document.createElement(i ? 'td' : 'th'); if (!i) c.scope = 'row'; c.textContent = v; tr.append(c); }); return tr; }));
+  $('left').textContent = [m.extra.unknownHours && `${num(m.extra.unknownHours)} spare ${m.extra.unknownHours === 1 ? 'hour' : 'hours'} had too little earlier record to judge, and count for nothing.`, m.left_out.length && `Left out for missing readings: ${m.left_out.slice(0, 8).map(x => x.name).join(', ')}${m.left_out.length > 8 ? ` and ${m.left_out.length - 8} more` : ''}.`].filter(Boolean).join(' ');
+  const c = outside ? m.coins : 0; $('coins').textContent = `Creates ${num(c)} ${c === 1 ? 'coin' : 'coins'}`;
+  $('coinsWhy').textContent = !m.coins ? 'There is no extra use to pay for.' : outside ? 'One for each extra kWh, with about 5% held back for meter error.' : `Files are easy to invent, so your own word earns nothing. With independent records it would be ${num(m.coins)}.`;
+  $('save').disabled = false;
+}
+function run(text, name) {
+  $('source').textContent = name; $('error').textContent = '';
+  try { m = measureFile(text); $('out').hidden = false; draw(); } catch (e) { m = null; $('out').hidden = true; $('error').textContent = e.message; }
+  window.measured = m;
+}
+async function load(file) { if (!file) return; const mine = ++turn; $('file').value = ''; if (file.size > 25e6) { m = null; $('out').hidden = true; $('source').textContent = file.name; $('error').textContent = 'Files over 25 MB can freeze the browser. Use the command-line tool in Policy Lab.'; return; } const text = await file.text(); if (mine === turn) run(text, file.name); }
+async function example() { const mine = ++turn; try { const r = await fetch('example.csv'); if (!r.ok) throw new Error(); const text = await r.text(); if (mine === turn) run(text, `Six made-up homes`); } catch { if (mine === turn) { $('out').hidden = true; $('error').textContent = 'The example did not load. Check your connection, or choose your own file.'; } } }
+$('file').addEventListener('change', e => load(e.target.files[0])); $('example').addEventListener('click', example);
+for (const r of document.querySelectorAll('[name=who]')) r.addEventListener('change', () => m && draw());
+for (const t of ['dragover', 'dragleave', 'drop']) $('panel').addEventListener(t, e => { e.preventDefault(); $('panel').classList.toggle('over', t === 'dragover'); if (t === 'drop') load(e.dataTransfer?.files?.[0]); });
+$('save').addEventListener('click', () => { if (!m) return; const { rows, claim, ...rest } = m, url = URL.createObjectURL(new Blob([JSON.stringify({ note: 'Test measurement. Not a certificate and not money.', start_day: claim.start_day, end_day: claim.end_day, ...rest }, null, 2) + '\n'], { type: 'application/json' })), a = document.createElement('a'); a.href = url; a.download = 'extra-use.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); });
+let wide = 0; addEventListener('resize', () => { if (m && wide !== innerWidth) { wide = innerWidth; strip(); } });
+example();
+</script>
+</body>
+</html>

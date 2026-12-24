@@ -92,3 +92,4 @@ footer { border-top: 1px solid var(--rule); padding-block: 28px 44px; font-size:
 @media (max-width: 350px) { .top nav a { font-size: .84rem; } }
 @media (forced-colors: active) { .pick input:checked + span { outline: 3px solid Highlight; outline-offset: -3px; } input[type=range]::-webkit-slider-runnable-track { background: CanvasText; } input[type=range]::-webkit-slider-thumb { background: Highlight; } .share, .share i, .meter div, .keys span::before, .key span::before { forced-color-adjust: none; } }
 p, dd { text-wrap: pretty; }
+.top nav a { white-space: pre; } @media (max-width: 480px) { .top nav a span { display: none; } }

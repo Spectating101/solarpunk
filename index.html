@@ -23,7 +23,7 @@
 <body>
 <header class="bar">
   <a class="brand" href="index.html">SolarPunk</a>
-  <nav aria-label="Main"><a href="index.html" aria-current="page">Simulator</a><a href="fake.html">Fake a home</a><a href="research/index.html">Research</a><a href="check/index.html">Check a file</a></nav>
+  <nav aria-label="Main"><a href="index.html" aria-current="page">Simulator</a><a href="measure/index.html">Measure</a><a href="fake.html">Fake<span> a home</span></a><a href="research/index.html">Research</a><a href="check/index.html">Check<span> a file</span></a></nav>
 </header>
 <main>
 <noscript><p class="fail">This simulator needs JavaScript. The findings below can still be read.</p></noscript>
@@ -150,6 +150,7 @@
   </table></div>
   <p class="under">Usual means the same meter’s average at that hour, over its last ten days without spare power. Use above and below usual is added up over each full month, so chance ups and downs mostly cancel. Britain’s grid operator uses a <a href="https://www.neso.energy/document/346011/download">similar ten-day average</a> to pay people for cutting use.</p>
   <p class="under">We tried it on a year of real readings from 299 Australian homes that were offered nothing, so every coin would be a mistake. It paid coins on 4.4 to 4.9% of their use in spare hours. When 50 homes claim together, that falls below 2%. <a href="research/index.html#extra">See the test</a>, including the first version that failed it.</p>
+  <p class="row" style="margin-top:20px"><a class="btn" href="measure/index.html">Measure your own readings</a></p>
 </section>
 
 <section class="find" id="real">
@@ -182,7 +183,7 @@
     </ul></div>
     <div><h3>Our own assumptions</h3><ul>
       <li>Money costs 7% a year, and upkeep is 2% of the machine’s price.<span>Machines last 20 years (heat), 15 (hydrogen, battery), 5 (AI) and 3 (Bitcoin).</span></li>
-      <li>The coin rule is tested code, not a live currency.<span>It creates coins through our contracts on a local test chain. It has not been put on a public network.</span></li>
+      <li>The coin is a test, not a currency.<span>Its <a href="https://sepolia.etherscan.io/tx/0xffcd7ea74efb0226a5ef3dd5b9a9fee5be9e09a0d3b024f68163e9d4ed2d4f22">first public run</a> made 567,581 test coins from power really switched off in Shetland in November 2026. The boiler was a model, and we signed for it ourselves.</span></li>
       <li>The coin rule can still be fooled.<span>Using less than normal on ordinary days lowers “usual”, and moving a machine onto the meter looks like extra use.</span></li>
       <li>Nothing here has been peer reviewed.<span>Home readings: Ausgrid, 2012 to 2013. Power data: Bundesnetzagentur, SMARD.de, CC BY 4.0, through <a href="https://energy-charts.info">energy-charts.info</a>. Contains BMRS data © Elexon Limited copyright and database right 2026.</span></li>
     </ul></div>
