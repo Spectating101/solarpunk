@@ -23,7 +23,7 @@
 <body>
 <header class="bar">
   <a class="brand" href="index.html">SolarPunk</a>
-  <nav aria-label="Main"><a href="index.html" aria-current="page">Simulator</a><a href="measure/index.html">Measure</a><a href="fake.html">Fake<span> a home</span></a><a href="research/index.html">Research</a><a href="check/index.html">Check<span> a file</span></a></nav>
+  <nav aria-label="Main"><a href="index.html" aria-current="page">Simulator</a><a href="measure/index.html">Measure</a><a href="research/index.html">Research</a></nav>
 </header>
 <main>
 <noscript><p class="fail">This simulator needs JavaScript. The findings below can still be read.</p></noscript>
@@ -35,7 +35,7 @@
 
 <section class="app" aria-label="Simulator">
   <div class="outcome">
-    <div class="verdict ok" id="verdict"><h2 id="vLabel">After paying for the machine</h2><p class="big"><strong id="vHead">Makes €426,300 a year</strong><span id="payMini"></span></p><p id="vText">It sells €477,800 of heat, costs €51,500 a year and uses 47% of the spare power.<span> It pays for itself in under a year.</span></p></div>
+    <div class="verdict ok" id="verdict"><h2 id="vLabel">After the machine’s yearly cost</h2><p class="big"><strong id="vHead">Makes €426,300 a year</strong><span id="payMini"></span></p><p id="vText">It sells €477,800 of heat, pays €51,500 a year for the machine, and uses 47% of the spare power.<span> It pays for itself in under a year.</span></p></div>
     <div class="pay" id="pay">
       <fieldset class="seg proof">
         <legend>Who measured it?</legend>
@@ -43,10 +43,10 @@
           <label><input type="radio" name="proof" value="meter" checked form="controls"><span>Outside meters</span></label>
           <label><input type="radio" name="proof" value="file" form="controls"><span>Only the owner</span></label>
         </div>
-        <p class="note">Test coins only. They have no monetary value and are not for sale.</p>
       </fieldset>
-      <p class="big"><strong id="payHead">Creates 9,158,117 coins</strong></p><p id="payText">About one for each spare kWh spent, with 5% held back. Behind each coin: 4.7 cents of sales.</p>
+      <p class="big"><strong id="payHead">Creates 9,158,117 test coins</strong></p><p id="payText">One for every 1.05 kWh of spare power spent. That much earns 4.7 cents. 1,001 MWh didn’t count, because the rule first needs ten days with nothing spare to compare with.</p>
     </div>
+    <div class="terms"><p id="cond">Assumes free power and a buyer for everything. Cables, land and permits are extra. It breaks even paying the farm about €40 per MWh.</p><p>Test coins have no monetary value and are not for sale.</p></div>
     <p class="sr" id="say" role="status"></p>
   </div>
 
@@ -75,6 +75,7 @@
         <label><input type="radio" name="owned" value="yes"><span>Already own it</span></label>
       </div>
     </fieldset>
+    <div class="field"><label for="ask">The farm charges for spare power</label><div class="slide"><input type="range" id="ask" min="0" max="120" step="5" value="0"><output id="askOut" for="ask" aria-live="off">€0</output></div><p class="note" id="askNote">Per MWh. By our count from its bids, Viking was paid about £13 (€16) to switch off.</p></div>
     <div class="field"><label for="upTo">Run when power sells for up to</label><div class="slide"><input type="range" id="upTo" min="0" max="80" step="5" value="0"><output id="upOut" for="upTo" aria-live="off">€0</output></div><p class="note" id="upNote">Per MWh. At €0 it runs only on spare power.</p></div>
     <details class="prices"><summary>Change the prices</summary>
       <div class="field" id="earnBox"><label for="earn" id="earnLabel">Earns per MWh used</label><div class="num"><span>€</span><input type="number" id="earn" min="0" max="10000" step="1" inputmode="numeric"></div></div>
@@ -104,9 +105,10 @@
 
 <section class="exp" id="cheap">
   <div class="exptext">
-    <h2>Heat is the only use that pays in all three places</h2>
+    <h2>With free power, heat is the only use that pays in all three places</h2>
     <p>A machine only earns while it runs. Beside Viking, a wind farm in Shetland, there was enough switched-off power to run a 3 MW machine for about 3,540 hours in the year. At a typical affected farm it was 800, and at a German solar farm 525.</p>
     <p class="gap">A boiler is cheap enough to pay for itself in all three. Hydrogen and Bitcoin only do at the hard-hit farm.</p>
+    <p class="gap">The power has to be cheap. The boiler breaks even paying the farm about €40 per MWh at Viking, €24 at Lochluichart, the typical farm, and €12 in Germany. British farms are paid to cut what they send to the grid, by our count about £13 (€16) at Viking and £90 (€108) at Lochluichart. If Lochluichart wanted all of that, heat would lose money there.</p>
     <p class="gap">The wind also stops. At Viking the longest wait for spare power was 15 days, so a heat customer still needs a second source.</p>
   </div>
   <figure>
@@ -121,14 +123,14 @@
         <tr><th scope="row">Run AI computing</th><td>−€721,000</td><td>−€16.2 million</td><td>−€17.8 million</td></tr>
       </tbody>
     </table></div>
-    <figcaption>After paying for the machine, at the sourced prices below, with a buyer for everything it makes.</figcaption>
+    <figcaption>After paying for the machine, at the sourced prices below, with free power and a buyer for everything it makes.</figcaption>
   </figure>
 </section>
 
 <section class="exp" id="limit">
   <div class="exptext">
     <h2>How expensive can the machine be?</h2>
-    <p>This follows the farm, size and run settings you chose above. A machine that waits for spare power has to be cheap enough to stand idle the rest of the time.</p>
+    <p>This follows the farm, size, run settings and power price you chose above. A machine that waits for spare power has to be cheap enough to stand idle the rest of the time.</p>
   </div>
   <figure>
     <h3 class="ftitle">Machine price against the most it can cost</h3><div id="ratio" class="ratio"></div>
@@ -148,7 +150,7 @@
       <tr><th scope="row">Claimed on the owner’s word alone</th><td><b>0</b></td><td>Files are easy to invent. <a href="fake.html">Try it yourself</a>.</td></tr>
     </tbody>
   </table></div>
-  <p class="under">Usual is worked out twice: from the same meter’s last ten days without spare power, and from homes that got no offer. Each month counts the smaller answer. A machine that is normally off, like a boiler that only runs on spare power, needs no comparison. Britain’s grid operator uses a <a href="https://www.neso.energy/document/346011/download">similar ten-day average</a> to pay people for cutting use.</p>
+  <p class="under">Usual is worked out twice: from the same meter’s last ten days without spare power, and from homes that got no offer. Each month counts the smaller answer. A machine that is normally off, like a boiler that only runs on spare power, needs only its own ten days. Britain’s grid operator uses a <a href="https://www.neso.energy/document/346011/download">similar ten-day average</a> to pay people for cutting use.</p>
   <p class="under">We needed both. On London homes that really were offered cheap hours, ten recent days alone said 6.9% extra, where other homes suggested 3.8%. The rule now says 2.8%. When nothing was offered, it paid for less than 1% of use by mistake. <a href="research/index.html#london">See the test</a>, including the version that failed it.</p>
   <p class="row" style="margin-top:20px"><a class="btn" href="measure/index.html">Measure your own readings</a></p>
 </section>
@@ -169,7 +171,7 @@
       <li>Three farms and one year, December 2025 to November 2026.<span>Each is scaled to 10 MW. The solar farm copies Germany’s national pattern.</span></li>
       <li>In Britain, spare means switched off by the grid.<span>That is the farm’s own forecast minus the level it was held to. We lowered forecasts that ran above the meters. Hours priced at zero or less also count.</span></li>
       <li>In Germany, spare means a market price of zero or less.<span>Others still used some of that power for no money. Power that was switched off is not counted.</span></li>
-      <li>The power is free and the farm agrees.<span>British farms are paid to switch off, so they may want a share. By our count from their bids, this year Viking got about £13 per MWh and Lochluichart £90. Permits, land, cables and building work are not included.</span></li>
+      <li>The power is free unless you set a price, and the farm agrees.<span>British farms are paid to cut what they send to the grid, so they may want a share. By our count from their bids, this year Viking got about £13 per MWh and Lochluichart £90. Permits, land, cables and building work are not included.</span></li>
       <li>A buyer takes everything it makes.<span>Heat needs a factory or heating network next door, and many wind farms have neither. A customer needing 1 MW all year could get 43% of its heat this way at Viking, but only 10% at Lochluichart.</span></li>
       <li>Scotland’s surplus may shrink.<span>A new power line to England is <a href="https://www.power-technology.com/?p=382178">due in April 2029</a>, so a quick payback matters.</span></li>
       <li>The battery only does this one job.<span>It is charged once a day, holds four hours and returns 90%. Real batteries earn from other work too.</span></li>
@@ -178,19 +180,19 @@
       <li>Heat: €45 per MWh, €150 per kW<span>Near the gas it replaces, <a href="https://ieefa.org/resources/eu-household-gas-prices-could-rise-further-2027">€43 on average</a> in early 2026. <a href="https://www.theclimatedrive.org/action-library/switch-to-industrial-electric-boilers">Boilers cost €150 to €200</a>.</span></li>
       <li>Bitcoin: €56 per MWh, €348 per kW<span><a href="https://ziven.io/bitcoin-mining/hashrate">Mining income on 24 December 2026</a> and a <a href="https://hashfloor.com/blog/antminer-s21-review-2026-secondary-market-value">used Antminer S21</a>.</span></li>
       <li>AI: €1,888 per MWh, €26,231 per kW<span><a href="https://getdeploying.com/gpus/nvidia-h100">Spot rental and server price</a> for H100 chips, rented out every hour they run.</span></li>
-      <li>Hydrogen: €155 per MWh, €1,798 per kW<span>German green hydrogen at <a href="https://brawlstreetjournal.substack.com/p/insulated-from-reality">about €256 per MWh</a>. Chinese equipment costs less than half as much.</span></li>
+      <li>Hydrogen: €155 per MWh, €1,798 per kW<span>German green hydrogen at <a href="https://brawlstreetjournal.substack.com/p/insulated-from-reality">about €256 per MWh</a>, after the losses in making it. Chinese equipment costs less than half as much.</span></li>
       <li>Battery: €524 per kW for four hours<span><a href="https://ember-energy.org/latest-insights/batteries-have-unlocked-the-era-of-anytime-solar/">$140 per kWh</a> in 2025.</span></li>
     </ul></div>
     <div><h3>Our own assumptions</h3><ul>
       <li>Money costs 7% a year, and upkeep is 2% of the machine’s price.<span>Machines last 20 years (heat), 15 (hydrogen, battery), 5 (AI) and 3 (Bitcoin).</span></li>
       <li>The coin is a test, not a currency.<span>Its <a href="https://sepolia.etherscan.io/tx/0xffcd7ea74efb0226a5ef3dd5b9a9fee5be9e09a0d3b024f68163e9d4ed2d4f22">first public run</a> made 567,581 test coins from power really switched off in Shetland in November 2026. The boiler was a model, and we signed for it ourselves.</span></li>
       <li>The coin rule can still be fooled.<span>Using less than normal on ordinary days lowers “usual”, and moving a machine onto the meter looks like extra use.</span></li>
-      <li>Nothing here has been peer reviewed.<span>Home readings: Ausgrid, 2012 to 2013. Power data: Bundesnetzagentur, SMARD.de, CC BY 4.0, through <a href="https://energy-charts.info">energy-charts.info</a>. Contains BMRS data © Elexon Limited copyright and database right 2026.</span></li>
+      <li>Nothing here has been peer reviewed.<span>Home readings: Ausgrid, 2012 to 2013, and Low Carbon London, UK Power Networks, CC BY 4.0. Power data: Bundesnetzagentur, SMARD.de, CC BY 4.0, through <a href="https://energy-charts.info">energy-charts.info</a>. Contains BMRS data © Elexon Limited copyright and database right 2026.</span></li>
     </ul></div>
   </div>
 </section>
 </main>
-<footer><p>SolarPunk is an independent project. The code is on <a href="https://github.com/Spectating101/solarpunk">GitHub</a>. This is not financial advice.</p></footer>
+<footer><p>SolarPunk is an independent project. The code is on <a href="https://github.com/Spectating101/solarpunk">GitHub</a>. Found a mistake? <a href="https://github.com/Spectating101/solarpunk/issues">Report it there</a>. This is not financial advice.</p></footer>
 <script type="module" src="surplus.js"></script>
 <script>(function(){function f(){if(!window.surplus)document.getElementById('fail').hidden=false}addEventListener('error',f,true);addEventListener('load',function(){setTimeout(f,3000)})})()</script>
 </body>

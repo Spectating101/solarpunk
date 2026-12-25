@@ -1,6 +1,8 @@
 // The surplus model: a farm, a machine beside it, and the power that has no buyer.
 import RAW from './market.js';
 const un = (s) => s.split(',').map((x) => (x ? parseInt(x, 36) : 0));
+/** Same cut-off as the engine: above this share of use, a meter has a usual level and the rule wants a comparison group. */
+export const NORMALLY_OFF = 0.01;
 export const FARM_MW = 10, YIELD = 950, FACTOR_PPM = 952380, RATE = 0.07, USUAL_DAYS = 10, LOOKBACK = 60;
 const calendar = (lens) => { const days = []; let i = 0, t = Date.UTC(2025, 11, 1); for (const n of lens) { days.push({ from: i, to: i + n, date: new Date(t) }); i += n; t += 864e5; } return days; };
 /** free = MW with no buyer, paid = MW that would have sold, shut = the grid is holding the farm back, so nothing more can be exported. */
@@ -17,39 +19,40 @@ export function windSite(raw, id) {
 }
 export const annuity = (years, r = RATE) => r / (1 - (1 + r) ** -years);
 
-/** One year of a machine that uses only the farm's own power: spare power always, other power when it sells for `upTo` euro/MWh or less. */
-export function spend(S, { mw, upTo = 0 }) {
+/** One year of a machine that uses only the farm's own power: spare power always, other power when it sells for `upTo` euro/MWh or less.
+ * `ask` is what the farm charges for spare power, euro/MWh. */
+export function spend(S, { mw, upTo = 0, ask = 0 }) {
   const n = S.price.length, used = new Float64Array(n), usedFree = new Float64Array(n); let spareUsed = 0, paidUsed = 0, forgone = 0;
   for (let i = 0; i < n; i++) {
     const a = Math.min(S.free[i], mw), b = upTo > 0 && S.price[i] <= upTo ? Math.min(S.paid[i], mw - a) : 0;
     usedFree[i] = a * S.step; used[i] = (a + b) * S.step; spareUsed += a * S.step; paidUsed += b * S.step; forgone += b * S.step * S.price[i];
   }
-  return { used, usedFree, spareUsed, paidUsed, forgone, spareTotal: S.spareTotal, made: S.made };
+  return { used, usedFree, spareUsed, paidUsed, forgone, bought: spareUsed * ask, spareTotal: S.spareTotal, made: S.made };
 }
 
 /** The rival: a battery that fills on the same power and sells it back at the best prices before 8 the next morning, when the grid will take it. */
-export function store(S, { mw, hours = 4, upTo = 0, round = 0.9 }) {
-  const N = S.price.length, used = new Float64Array(N), usedFree = new Float64Array(N), out = new Float64Array(N), cap = mw * hours; let spareUsed = 0, paidUsed = 0, forgone = 0, earned = 0;
+export function store(S, { mw, hours = 4, upTo = 0, round = 0.9, ask = 0 }) {
+  const N = S.price.length, used = new Float64Array(N), usedFree = new Float64Array(N), out = new Float64Array(N), cap = mw * hours; let spareUsed = 0, paidUsed = 0, forgone = 0, earned = 0, bought = 0;
   for (const { from, to } of S.days) {
-    const cand = []; for (let i = from; i < to; i++) { if (S.free[i] > 0) cand.push([i, S.free[i], 0]); if (upTo > 0 && S.price[i] <= upTo && S.paid[i] > 0) cand.push([i, S.paid[i], S.price[i]]); }
+    const cand = []; for (let i = from; i < to; i++) { if (S.free[i] > 0) cand.push([i, S.free[i], ask, true]); if (upTo > 0 && S.price[i] <= upTo && S.paid[i] > 0) cand.push([i, S.paid[i], S.price[i], false]); }
     if (!cand.length) continue; cand.sort((a, b) => a[2] - b[2] || a[0] - b[0]);
     let left = cap, last = from; const take = [], room = new Map();
-    for (const [i, p, c] of cand) { if (left <= 1e-9) break; const r = room.get(i) ?? mw * S.step, u = Math.min(p * S.step, r, left); if (u <= 0) continue; room.set(i, r - u); take.push([i, u, c]); left -= u; last = Math.max(last, i); }
+    for (const [i, p, c, spare] of cand) { if (left <= 1e-9) break; const r = room.get(i) ?? mw * S.step, u = Math.min(p * S.step, r, left); if (u <= 0) continue; room.set(i, r - u); take.push([i, u, c, spare]); left -= u; last = Math.max(last, i); }
     const end = Math.min(N, to + 8 * S.per), sell = []; for (let i = last + 1; i < end; i++) if (!S.shut[i]) sell.push(i);
     sell.sort((a, b) => S.price[b] - S.price[a] || a - b);
     let have = (cap - left) * round, gain = 0; const give = [];
     for (const i of sell) { if (have <= 1e-9 || S.price[i] <= 0) break; const u = Math.min(mw * S.step, have); give.push([i, u]); gain += u * S.price[i]; have -= u; }
     if (gain <= take.reduce((a, [, u, c]) => a + u * c, 0)) continue;
-    for (const [i, u, c] of take) { used[i] += u; if (c === 0) { usedFree[i] += u; spareUsed += u; } else { paidUsed += u; forgone += u * c; } }
+    for (const [i, u, c, spare] of take) { used[i] += u; if (spare) { usedFree[i] += u; spareUsed += u; bought += u * c; } else { paidUsed += u; forgone += u * c; } }
     for (const [i, u] of give) out[i] += u; earned += gain;
   }
-  return { used, usedFree, out, spareUsed, paidUsed, forgone, earned, spareTotal: S.spareTotal, made: S.made };
+  return { used, usedFree, out, spareUsed, paidUsed, forgone, bought, earned, spareTotal: S.spareTotal, made: S.made };
 }
 
-/** Euro a year: what it earns, the sales it gives up, what the machine costs. */
+/** Euro a year: what it earns, the sales it gives up, what it pays the farm, what the machine costs. */
 export function money(run, { mw, earn, capex, years, om = 0, owned = false }) {
   const gross = run.earned ?? (run.spareUsed + run.paidUsed) * earn, machine = mw * 1000 * capex * ((owned ? 0 : annuity(years)) + om);
-  return { gross, forgone: run.forgone, machine, net: gross - run.forgone - machine };
+  return { gross, forgone: run.forgone, bought: run.bought, machine, net: gross - run.forgone - run.bought - machine };
 }
 
 /** The meter record the engine reads: whole Wh spare and used in every UTC hour. */
@@ -65,15 +68,17 @@ export const hourName = (S, h) => new Date((S.t0 + h * 3600) * 1000).toISOString
 /** Coins count extra use only: the same meter's average at that hour, on its last ten days without spare power,
  * comes off first. Hours below usual come off the hours above it, within each calendar month. */
 export function coins(S, run, { recorded = true, stored = false } = {}) {
-  if (!recorded || stored) return { coins: 0, usual: 0 };
-  const rows = hourRows(S, run), start = Math.ceil(S.t0 / 86400) * 24 - S.t0 / 3600, months = {}; let off = 0;
+  if (!recorded || stored) return { coins: 0, usual: 0, waiting: 0, compare: false };
+  const rows = hourRows(S, run), start = Math.ceil(S.t0 / 86400) * 24 - S.t0 / 3600, months = {}; let off = 0, spent = 0, waiting = 0; // waiting: spare use before there are ten days to compare with
   rows.forEach(([s, u], h) => {
-    if (!s || h < start) return; let sum = 0, n = 0;
+    if (!s) return; if (h < start) { waiting += Math.min(s, u); return; } let sum = 0, n = 0;
     for (let d = 1; d <= LOOKBACK && n < USUAL_DAYS; d++) { const b = h - d * 24; if (b < start) break; if (!rows[b][0]) { sum += rows[b][1]; n++; } }
-    if (n < USUAL_DAYS) return; const usual = Math.ceil(sum / USUAL_DAYS); off += Math.min(usual, u); const m = hourName(S, h).slice(0, 7); months[m] = (months[m] ?? 0) + Math.min(s, u - usual);
+    if (n < USUAL_DAYS) { waiting += Math.min(s, u); return; } const usual = Math.ceil(sum / USUAL_DAYS); off += usual; spent += u; const m = hourName(S, h).slice(0, 7); months[m] = (months[m] ?? 0) + Math.min(s, u - usual);
   });
+  // One farm has no comparison group, so a machine that also runs at ordinary times makes no coins.
+  if (off > NORMALLY_OFF * spent) return { coins: 0, usual: off / 1e6, waiting: waiting / 1e6, compare: true };
   const wh = Object.values(months).reduce((a, x) => a + Math.max(0, x), 0);
-  return { coins: Number((BigInt(wh) * BigInt(FACTOR_PPM)) / 1000000000n), usual: off / 1e6 };
+  return { coins: Number((BigInt(wh) * BigInt(FACTOR_PPM)) / 1000000000n), usual: off / 1e6, waiting: waiting / 1e6, compare: false };
 }
 
 const USD = 1.0678; // dollars per euro, ECB, 23 Dec 2026

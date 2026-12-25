@@ -23,3 +23,9 @@
 @media (max-width: 1000px) { #cheap { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 480px) { .places th, .places td { padding-inline: 6px; font-size: .84rem; } .places td { white-space: normal; } }
 #cheap { padding-bottom: 28px; } #limit { padding-top: 36px; }
+
+.pay::before { content: "For using it on the spot"; }
+.terms { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 4px 32px; padding: 9px 16px; border-top: 1px solid var(--line); font-size: .9rem; line-height: 1.4; } .terms p + p { flex: none; }
+#askNote { min-height: 2.9em; }
+@media (max-width: 1120px) { .terms { flex-direction: column; } }
+@media (max-width: 760px) { .terms { order: 1; border-top: 0; font-size: .88rem; } }
