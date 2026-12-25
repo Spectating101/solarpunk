@@ -75,7 +75,7 @@
         <label><input type="radio" name="owned" value="yes"><span>Already own it</span></label>
       </div>
     </fieldset>
-    <div class="field"><label for="ask">The farm charges for spare power</label><div class="slide"><input type="range" id="ask" min="0" max="120" step="5" value="0"><output id="askOut" for="ask" aria-live="off">€0</output></div><p class="note" id="askNote">Per MWh. By our count from its bids, Viking was paid about £13 (€16) to switch off.</p></div>
+    <div class="field"><label for="ask">The farm charges for spare power</label><div class="slide"><input type="range" id="ask" min="0" max="120" step="5" value="0"><output id="askOut" for="ask" aria-live="off">€0</output></div><p class="note" id="askNote">Per MWh. By our count from its bids, Viking was paid about £13 (€16) to cut what it sends out.</p></div>
     <div class="field"><label for="upTo">Run when power sells for up to</label><div class="slide"><input type="range" id="upTo" min="0" max="80" step="5" value="0"><output id="upOut" for="upTo" aria-live="off">€0</output></div><p class="note" id="upNote">Per MWh. At €0 it runs only on spare power.</p></div>
     <details class="prices"><summary>Change the prices</summary>
       <div class="field" id="earnBox"><label for="earn" id="earnLabel">Earns per MWh used</label><div class="num"><span>€</span><input type="number" id="earn" min="0" max="10000" step="1" inputmode="numeric"></div></div>
@@ -99,7 +99,7 @@
   <div class="results">
     <h2>All five, same farm and size</h2>
     <ul id="ways" class="checks ways"></ul>
-    <p class="note">Left over each year, after the machine is paid for. One year of real data, and simple machines that switch on and off at once.</p>
+    <p class="note">Left over each year, after the machine’s yearly cost. One year of real data, and simple machines that switch on and off at once.</p>
   </div>
 </section>
 
@@ -108,7 +108,8 @@
     <h2>With free power, heat is the only use that pays in all three places</h2>
     <p>A machine only earns while it runs. Beside Viking, a wind farm in Shetland, there was enough switched-off power to run a 3 MW machine for about 3,540 hours in the year. At a typical affected farm it was 800, and at a German solar farm 525.</p>
     <p class="gap">A boiler is cheap enough to pay for itself in all three. Hydrogen and Bitcoin only do at the hard-hit farm.</p>
-    <p class="gap">The power has to be cheap. The boiler breaks even paying the farm about €40 per MWh at Viking, €24 at Lochluichart, the typical farm, and €12 in Germany. British farms are paid to cut what they send to the grid, by our count about £13 (€16) at Viking and £90 (€108) at Lochluichart. If Lochluichart wanted all of that, heat would lose money there.</p>
+    <p class="gap">The power has to be cheap. The boiler breaks even paying the farm about €40 per MWh at Viking, €24 at Lochluichart, the typical farm, and €12 in Germany. British farms are paid to cut what they send to the grid, by our count about £13 (€16) at Viking and £90 (€108) at Lochluichart. </p>
+    <p class="gap">A <a href="https://era.ed.ac.uk/server/api/core/bitstreams/507d00a9-8567-4b11-bd16-158f466775bf/content">2022 study for ClimateXchange</a> says a farm can keep that payment or use the power, not both. If the machine has to make up for it, heat still makes about €260,000 a year at Viking but loses money at Lochluichart.</p>
     <p class="gap">The wind also stops. At Viking the longest wait for spare power was 15 days, so a heat customer still needs a second source.</p>
   </div>
   <figure>
@@ -123,7 +124,7 @@
         <tr><th scope="row">Run AI computing</th><td>−€721,000</td><td>−€16.2 million</td><td>−€17.8 million</td></tr>
       </tbody>
     </table></div>
-    <figcaption>After paying for the machine, at the sourced prices below, with free power and a buyer for everything it makes.</figcaption>
+    <figcaption>After the machine’s yearly cost, at the sourced prices below, with free power and a buyer for everything it makes.</figcaption>
   </figure>
 </section>
 
@@ -142,7 +143,7 @@
   <div class="tablebox flat"><table class="rule">
     <thead><tr><th scope="col">One kWh of power that is</th><th scope="col">Coins</th><th scope="col">Why</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Spare, and used on top of usual</th><td><b class="yes">1</b></td><td>It had no buyer, and it did something useful in the same hour. About 5% is held back for meter error.</td></tr>
+      <tr><th scope="row">Spare, and used on top of usual</th><td><b class="yes">0.95</b></td><td>It had no buyer, and it did something useful in the same hour. The other 5% is held back for meter error.</td></tr>
       <tr><th scope="row">Spare, but you use that much anyway</th><td><b>0</b></td><td>In a British trial, <a href="https://rmetcalfe.net/demand-turnup.html">free power raised use by 31%</a>. The rest would have been used anyway, so it earns nothing.</td></tr>
       <tr><th scope="row">Spare, and left unused</th><td><b>0</b></td><td>Making power is not enough.</td></tr>
       <tr><th scope="row">Used, but someone would have bought it</th><td><b>0</b></td><td>The market already paid for it.</td></tr>
@@ -171,7 +172,7 @@
       <li>Three farms and one year, December 2025 to November 2026.<span>Each is scaled to 10 MW. The solar farm copies Germany’s national pattern.</span></li>
       <li>In Britain, spare means switched off by the grid.<span>That is the farm’s own forecast minus the level it was held to. We lowered forecasts that ran above the meters. Hours priced at zero or less also count.</span></li>
       <li>In Germany, spare means a market price of zero or less.<span>Others still used some of that power for no money. Power that was switched off is not counted.</span></li>
-      <li>The power is free unless you set a price, and the farm agrees.<span>British farms are paid to cut what they send to the grid, so they may want a share. By our count from their bids, this year Viking got about £13 per MWh and Lochluichart £90. Permits, land, cables and building work are not included.</span></li>
+      <li>The power is free unless you set a price, and the farm agrees.<span>British farms are paid to cut what they send to the grid, so they may want a share. A <a href="https://era.ed.ac.uk/server/api/core/bitstreams/507d00a9-8567-4b11-bd16-158f466775bf/content">study for ClimateXchange</a> says they can keep the payment or use the power, not both, but that the rules for a machine behind the farm’s own meter are unclear. By our count from their bids, this year Viking got about £13 per MWh and Lochluichart £90. Permits, land, cables and building work are not included.</span></li>
       <li>A buyer takes everything it makes.<span>Heat needs a factory or heating network next door, and many wind farms have neither. A customer needing 1 MW all year could get 43% of its heat this way at Viking, but only 10% at Lochluichart.</span></li>
       <li>Scotland’s surplus may shrink.<span>A new power line to England is <a href="https://www.power-technology.com/?p=382178">due in April 2029</a>, so a quick payback matters.</span></li>
       <li>The battery only does this one job.<span>It is charged once a day, holds four hours and returns 90%. Real batteries earn from other work too.</span></li>

@@ -39,7 +39,7 @@ function drawRatio() {
 let sayT, first = true; const say = (t) => { if (first) { first = false; return; } clearTimeout(sayT); sayT = setTimeout(() => { if ($('say').textContent !== t) $('say').textContent = t; }, 700); };
 const share = () => Math.round((S.spareTotal / S.made) * 100);
 const NOTE = { solar: () => `Spare means the market price is zero or less. That was ${share()}% of its output.`, hard: () => `${S.name}, one of the farms the grid switches off most: ${share()}% of what it could make.`, usual: () => `${S.name}, the middle one of 97 sites affected: ${share()}% of what it could make.` };
-const ASK = { hard: 'Per MWh. By our count from its bids, Viking was paid about £13 (€16) to switch off.', usual: 'Per MWh. By our count from its bids, Lochluichart was paid about £90 (€108) to switch off.', solar: 'Per MWh. In these hours the market price was zero or less.' };
+const ASK = { hard: 'Per MWh. By our count from its bids, Viking was paid about £13 (€16) to cut what it sends out.', usual: 'Per MWh. By our count from its bids, Lochluichart was paid about £90 (€108) to cut what it sends out.', solar: 'Per MWh. In these hours the market price was zero or less.' };
 /** What the headline takes for granted, and the most the machine could pay the farm. A battery changes which days it runs as the price rises, so it gets no single figure. */
 function terms(r) {
   const s = state, most = r.run.spareUsed ? s.ask + r.money.net / r.run.spareUsed : 0, price = most < 1 ? 'less than €1' : `about €${Math.round(most).toLocaleString('en-US')}`;
