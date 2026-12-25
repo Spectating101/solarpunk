@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Did free or cheap power make people use more?</title>
+<meta name="description" content="Compare homes in a free or cheap power scheme with similar homes outside it. It runs in your browser and nothing is uploaded.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231b2430'/%3E%3Cpath d='M3 12V9h2v3zM7 12V4h2v8zM11 12V7h2v5z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://spectating101.github.io/solarpunk/extra/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://spectating101.github.io/solarpunk/extra/">
+<meta property="og:title" content="Did free or cheap power make people use more?">
+<meta property="og:description" content="Measure extra use from meter readings, and see whether it beats chance. Nothing is uploaded.">
+<meta property="og:image" content="https://spectating101.github.io/solarpunk/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site.css">
+<style>
+main { padding-block: 28px 80px; }
+.intro { max-width: 62ch; margin-bottom: 24px; } h1 { margin-bottom: 12px; }
+.tool { display: grid; grid-template-columns: minmax(270px, 1fr) minmax(0, 2.1fr); gap: 28px 48px; align-items: start; }
+.panel { background: var(--wash); border-radius: 10px; padding: 20px; display: grid; gap: 20px; }
+.panel.over { outline: 3px solid var(--battery); }
+.panel label.file { font-weight: 650; display: block; margin-bottom: 8px; }
+input[type=file] { font: inherit; max-width: 100%; min-height: 44px; }
+input::file-selector-button { font: inherit; font-weight: 650; min-height: 44px; margin-right: 12px; padding: 0 16px; border: 0; border-radius: 7px; background: var(--battery); color: #fff; cursor: pointer; }
+.panel .row { gap: 8px; } .panel .small { margin: 0; }
+#source { font-weight: 650; overflow-wrap: anywhere; margin: 0; } #error { color: var(--bad); margin: 0; font-weight: 650; } #error:empty { display: none; }
+.big { font-size: 2.1rem; line-height: 1.1; font-weight: 700; margin-bottom: 8px; font-variant-numeric: tabular-nums; text-wrap: balance; }
+.says { font-size: 1.12rem; } .says.good { color: var(--good); } .says.bad { color: var(--bad); }
+.out > * + * { margin-top: 32px; } .out h2 { font-size: 1.25rem; margin-bottom: 10px; }
+#strip { display: block; width: 100%; height: auto; } #strip text { font: 13px Archivo, Arial, sans-serif; fill: var(--soft); } #strip .me { font-weight: 700; font-size: 14px; fill: var(--battery); }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } th, td { padding: 10px 12px 10px 0; text-align: right; border-bottom: 1px solid var(--rule); } th:first-child, td:first-child { text-align: left; } thead th { border-bottom: 2px solid var(--ink); vertical-align: bottom; }
+.pay { background: var(--dark); color: #fff; border-radius: 10px; padding: 20px 22px; } .pay p { margin: 0; } .pay .big { margin-bottom: 6px; } .pay .small { color: #c9d2dc; margin-top: 10px; }
+.notes { margin-top: 56px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 28px 48px; } .notes h2 { font-size: 1.25rem; margin-bottom: 10px; } .notes pre { background: var(--wash); padding: 12px 14px; border-radius: 8px; overflow-x: auto; font-size: .85rem; line-height: 1.5; }
+@media (max-width: 800px) { .tool { grid-template-columns: minmax(0, 1fr); } .big { font-size: 1.75rem; } }
+@media (max-width: 480px) { th, td { padding-right: 8px; font-size: .92rem; } }
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="../index.html">SolarPunk</a></header>
+<main class="wrap">
+<h1>Did free or cheap power make people use more?</h1>
+<p class="intro">Some of what people use in a free or cheap hour is extra. Some they would have used anyway. This compares homes in a scheme with similar homes outside it to tell the two apart. It runs in this browser and nothing is uploaded.</p>
+<noscript><p style="color:var(--bad)">This tool needs JavaScript to run.</p></noscript>
+<div class="tool">
+  <div class="panel" id="panel">
+    <div><label class="file" for="file">Homes that were offered power</label><input id="file" type="file" accept=".csv,text/csv"><p class="small" id="source" style="margin-top:6px"></p></div>
+    <div><label class="file" for="file2">Homes that got no offer</label><input id="file2" type="file" accept=".csv,text/csv"><p class="small" id="source2" style="margin-top:6px"></p></div>
+    <p id="error" role="alert"></p>
+    <div class="row"><button type="button" class="btn alt" id="example">Load the example</button></div>
+    <p class="small">See the example files: <a href="../measure/offered.csv" download>offered</a> and <a href="../measure/comparison.csv" download>no offer</a>.</p>
+  </div>
+  <div class="out" id="out">
+    <section aria-live="polite"><p class="big" id="head">Working it out…</p><p class="says" id="says"></p><p class="small" id="care"></p><p class="small" id="covers"></p></section>
+    <section id="chance"><h2>Is it more than chance?</h2><svg id="strip" viewBox="0 0 640 132" role="img" aria-label=""></svg><p class="small" id="chanceNote"></p></section>
+    <section id="two"><h2>Two ways to say what is usual</h2><table><thead><tr><th scope="col">Compared with</th><th scope="col">Extra, kWh</th></tr></thead><tbody id="ways"></tbody></table><p class="small" id="twoNote" style="margin-top:10px"></p></section>
+    <section><h2>Month by month</h2><table><thead><tr><th scope="col">Month</th><th scope="col">Hours offered</th><th scope="col">Used, kWh</th><th scope="col">Usual, kWh</th><th scope="col">Extra, kWh</th></tr></thead><tbody id="months"></tbody></table><p class="small" id="left" style="margin-top:10px"></p></section>
+    <div class="row"><button type="button" class="btn" id="save" disabled>Print or save as PDF</button></div>
+  </div>
+</div>
+<div class="notes">
+  <section><h2>What the file needs</h2>
+<pre><code>timestamp,spare,home 1,home 2
+2026-03-01T00:00Z,1,0.61,0.44
+2026-03-01T01:00Z,0,0.32,0.40</code></pre>
+  <p>One column of kWh for each home or machine, and 1 when power was offered free or cheap. Half-hours work too.</p>
+  <p>The second file is the same without the spare column. Both need every hour, starting at least 28 days before the first offer. Times need <code>Z</code> or a UTC offset.</p>
+  <p>It needs days without an offer to compare with, so it doesn’t suit offers at the same hours every day.</p></section>
+  <section><h2>How it works</h2>
+  <p>It works out usual in two ways. One is the same homes’ average at that hour over the last ten days with no offer. The other is what the homes with no offer used in that same hour, scaled by how the two groups compared before the offers.</p>
+  <p>Extra and shortfall are added up over each month. Each month counts the smaller of the two answers.</p>
+  <p>To test for chance, it redraws the homes on both sides 200 times. If the answer isn’t above zero in at least 97.5% of them, it says so.</p></section>
+  <section><h2>How far to trust it</h2>
+  <p>We tested it on London homes it had never seen. Groups of 50 that were offered nothing never came out clear in 100 tries, and it counted 0.7% of their use as extra by mistake.</p>
+  <p>It is cautious, so it misses small rises. It found a planted 10% rise in 82 of 100 groups of 50, and a 5% rise in 23. With 300 homes it found 5% in 30 of 40.</p>
+  <p>Comparing homes only with their own recent days counts too much. On 393 London homes offered cheap hours it said 6.9% extra, where other homes suggested 3.8%. This method says 2.8%. <a href="https://github.com/Spectating101/solarpunk/tree/main/studies/london">Method, code and results</a>.</p>
+  <p>It can’t see a machine moved onto the meter, or a comparison group that was never like the homes in the scheme.</p></section>
+</div>
+</main>
+<footer><div class="wrap">Research software from <a href="../index.html">SolarPunk</a>, an open project on using power that would be wasted. The code is free to use. Test data: Low Carbon London, UK Power Networks, CC BY 4.0.</div></footer>
+<script type="module" src="../measure/page.js"></script>
+</body>
+</html>
