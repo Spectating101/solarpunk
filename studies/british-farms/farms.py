@@ -1,0 +1,13 @@
+"""Units of each affected onshore farm, and its row in the government list (REPD Q3 2026). None = not found there."""
+F={'Viking':(['T_VKNGW-1','T_VKNGW-2','T_VKNGW-3','T_VKNGW-4'],6828),'Gordonbush':(['T_GORDW-1'],3662),'Gordonbush Extension':(['T_GORDW-2'],3435),'Limekiln':(['T_LIMKW-1'],6005),'Dorenell':(['T_DOREW-1','T_DOREW-2'],4244),
+'Glen Kyllachy':(['T_GLNKW-1'],4371),'Beinn an Tuirc 3':(['E_BTUIW-3'],None),'Cumberhead':(['T_CUMHW-1'],5455),'Creag Riabhach':(['T_CREAW-1'],4300),'South Kyle':(['T_SOKYW-1'],4586),'Strathy North':(['T_STRNW-1'],4625),
+'Kennoxhead':(['T_KENNW-1'],None),'Bhlaraidh':(['T_BHLAW-1'],4640),'Baillie':(['E_BABAW-1'],4021),'Stronelairg':(['T_STLGW-1','T_STLGW-2','T_STLGW-3'],4597),'North Kyle':(['T_NOKYW-1','T_NOKYW-2'],None),'Benbrack':(['T_BENBW-1'],3503),
+'Corriegarth':(['T_CGTHW-1'],4664),'Sandy Knowe':(['T_SAKNW-1'],6703),'Kype Muir Extension':(['T_KYPEW-1'],4628),'Aikengall IIa':(['T_AKGLW-3'],4591),'Corriemoillie':(['T_CRMLW-1'],4120),'Kype Muir':(['T_KPMRW-1'],4643),
+'Dunmaglass':(['T_DUNGW-1'],4118),'Middle Muir':(['T_MIDMW-1'],4440),'Dersalloch':(['T_DRSLW-1'],4269),'Lochluichart':(['T_LCLTW-1'],4123),'Fallago Rig':(['T_FALGW-1'],4059),'Griffin':(['T_GRIFW-1','T_GRIFW-2'],4028),
+'Kilgallioch':(['T_KLGLW-1'],4386),'Hagshaw Hill':(['T_HAHAW-1','T_HAGHW-2'],7456),'Black Law Extension':(['T_BLLA-2'],4253),'Moy':(['E_MOYEW-1'],3647),'Brockloch Rig 2':(['T_WISTW-2'],4431),'Rothes':(['2__PENEC001'],3534),
+'Farr':(['T_FARR-1','T_FARR-2'],4676),'Whitelee':(['T_WHILW-1'],3489),'Whitelee Extension':(['T_WHILW-2'],2757),'Aikengall II':(['T_AKGLW-2'],4332),'Kilbraur':(['T_KILBW-1'],3202),'Mark Hill':(['T_MKHLW-1'],3260),
+'Arecleoch':(['T_ARCHW-1'],3258),'Berry Burn':(['E_BRYBW-1'],4261),'Crystal Rig II':(['T_CRYRW-2'],3440),'Paul’s Hill':(['2__PENEC002'],4687),'Afton':(['T_AFTOW-1'],4262),'Clyde':(['T_CLDNW-1','T_CLDCW-1','T_CLDSW-1'],4011),
+'Galawhistle':(['T_GLWSW-1'],4368),'Black Law':(['T_BLLA-1'],3116),'Harestanes':(['T_HRSTW-1'],4119),'Douglas West Extension':(['T_DWEXW-1'],None),'Beinneun':(['T_BEINW-1'],3787),'Braes of Doune':(['E_BRDUW-1'],3119),'Pen y Cymoedd':(['T_PNYCW-1'],4595)}
+OUT=['2__PSTAT002','2__PEDGE003'] # supplier groups with no farm name
+SEA={'Seagreen':['T_SGRWO-%d'%i for i in range(1,7)],'Moray East':['T_MOWEO-1','T_MOWEO-2','T_MOWEO-3'],'Moray West':['T_MOWWO-%d'%i for i in range(1,5)],'Neart na Gaoithe':['T_NNGAO-1','T_NNGAO-2'],'Beatrice':['T_BEATO-%d'%i for i in range(1,5)],
+'Hornsea 2':['T_HOWBO-1','T_HOWBO-2','T_HOWBO-3'],'Walney Extension':['T_WLNYO-3','T_WLNYO-4'],'Barrow':['T_BOWLW-1'],'Triton Knoll':['T_TKNWW-1','T_TKNEW-1'],'Greater Gabbard':['T_GRGBW-3'],'East Anglia One':['T_EAAO-1','T_EAAO-2']}

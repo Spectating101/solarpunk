@@ -4,12 +4,13 @@
 
 Wind and solar farms are often switched off, or paid nothing, because nobody can use the power at that moment. This project asks what happens if you spend it on the spot instead of storing it, and how anyone could prove that you did.
 
-- **Simulator** (front page): put a boiler, a Bitcoin miner, AI chips or a hydrogen plant beside a Scottish wind farm or a German solar farm. Run it on a year of power that had no buyer, set what the farm charges for it, and compare it with a battery.
+- **Simulator** (front page): pick one of 54 real British wind farms, or a German solar farm. Put a boiler, a Bitcoin miner, AI chips or a hydrogen plant beside it, run it on a year of power that had no buyer, and pay the farm what the grid pays it. A chart shows at which farms it still makes money.
+- **The result:** heat pays at 8 of the 54 farms even after the farm is paid in full. Five of those also pass when prices are made worse. What decides it is mostly the farm's subsidy. Every farm is in [`farms/british-farms.csv`](farms/british-farms.csv).
 - **The coin rule:** a test coin is created only for power that was spare, was used in the same hour, and came on top of what that meter usually uses, added up over a whole month. People's use is also compared with homes that got no offer, and the smaller answer counts. The code is `measure/measure.js`, the same file the engine runs.
 - **Measure** (`measure/`): give it meter readings, the hours when power was spare, and homes that got no offer. It works out how much extra was used, tests that against chance, and says how many test coins it would make. Nothing is uploaded.
 - **Extra use** (`extra/`): the same measurement for anyone running a free or cheap power scheme, without the coins.
 - **Fake a home** (`fake.html`, linked from Measure): tamper with solar readings and see which checks notice.
-- **Research** (`research/`): eight studies, each with the predictions that turned out wrong.
+- **Research** (`research/`): ten studies, each with the predictions that turned out wrong.
 - **Check a file** (`check/`, linked from Measure): screen your own solar CSV in the browser. Nothing is uploaded.
 - **Other tools:** sudden jumps (`spikes/`, and the small Python tool in `python/`) and the hourly solar simulator (`lab/`).
 
@@ -25,6 +26,7 @@ Static files, no build step: `python3 -m http.server` in this folder.
 
 ## Studies in this repository
 
+- `studies/british-farms/`: at which British wind farms does using switched-off power pay? Predictions, method, result and stress tests.
 - `studies/usual-use/`: does the coin rule pay people who did nothing? Compared with OpenDSM on real homes.
 - `studies/london/`: the rule on 914 London homes that really were offered cheap hours. The first version counted too much, so it was changed and tested again on homes kept back.
 - `studies/chance/`: how often the Measure page is fooled by chance.
@@ -34,6 +36,7 @@ Static files, no build step: `python3 -m http.server` in this folder.
 ## Data
 
 - British wind: contains BMRS data © Elexon Limited copyright and database right 2026.
+- British farm details: Renewable Energy Planning Database, Q3 2026. Contains public sector information licensed under the Open Government Licence v3.0.
 - German prices and solar: Bundesnetzagentur, SMARD.de, CC BY 4.0, through energy-charts.info.
 - Homes: Ausgrid solar home electricity data, CC BY 3.0 AU, with home numbers removed.
 - Hong Kong rooftops: HKUST, CC0, doi 10.5061/dryad.m37pvmd99.

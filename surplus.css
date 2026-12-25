@@ -7,7 +7,6 @@
 .num { display: flex; align-items: center; gap: 6px; } .num input { font: inherit; width: 100%; min-height: 40px; padding: 0 8px; border: 1px solid var(--edge); border-radius: 6px; background: #fff; color: var(--ink); }
 .prices .btn { width: 100%; }
 .exptext .gap { margin-top: 14px; }
-.ratio { display: grid; gap: 14px; position: relative; } .ratio > div { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 14px; align-items: center; } .ratio .bar1 { display: grid; grid-template-columns: minmax(0, 1fr) 6.6em; gap: 10px; align-items: center; } .ratio .lane { position: relative; height: 26px; background: var(--panel); } .ratio i { position: absolute; inset: 0 auto 0 0; border-radius: 2px; min-width: 2px; } .ratio .one { position: absolute; top: -7px; bottom: -7px; width: 2px; background: var(--ink); } .ratio b { font-variant-numeric: tabular-nums; font-weight: 650; }
 .ratio .good i { background: var(--good); } .ratio .bad i { background: #7d8c9b; } .ratio h3 { font-size: 1rem; }
 .flat { margin-top: 0; } .rule td, .rule thead th + th { width: auto; } .rule td:nth-child(2) { width: 5em; font-variant-numeric: tabular-nums; } .rule tbody th { width: 38%; font-weight: 650; } .rule .yes { color: var(--good); font-size: 1.12rem; }
 .find > h2 { max-width: 34ch; text-wrap: balance; }
@@ -29,3 +28,15 @@
 #askNote { min-height: 2.9em; }
 @media (max-width: 1120px) { .terms { flex-direction: column; } }
 @media (max-width: 760px) { .terms { order: 1; border-top: 0; font-size: .88rem; } }
+
+#askNote { min-height: 5.6em; } #deals .slide { padding-left: 26px; } #where { height: 340px; margin: 0; }
+.tick { display: flex; align-items: center; gap: 9px; min-height: 44px; cursor: pointer; font-size: .95rem; } .tick input { width: 18px; height: 18px; margin: 0; accent-color: var(--blue); }
+#where circle { cursor: pointer; stroke: #fff; stroke-width: 1.5; } #where .pays { fill: var(--good); } #where .not { fill: #8b99a7; } #where .on { stroke: var(--ink); stroke-width: 2.5; } #where circle:hover { stroke: var(--ink); } #where .zone { fill: var(--goodbg); }
+#where .name { fill: var(--ink); font-size: 13px; font-weight: 700; paint-order: stroke; stroke: #fff; stroke-opacity: .85; stroke-width: 3px; pointer-events: none; } #where .lead { fill: var(--good); font-weight: 650; }
+.all54 { margin-top: 18px; border-top: 1px solid var(--line); } .scroll { max-height: 460px; overflow: auto; margin-top: 4px; } .farms thead th { position: sticky; top: 0; background: #fff; } .farms td, .farms th { width: auto; } .farms button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; } .farms tr[aria-current] { background: var(--panel); } .farms .up { color: var(--good); font-weight: 650; }
+.c0 { border-bottom: 1px solid var(--line); margin-bottom: 16px; padding-bottom: 6px; } .c0 h2 { font-size: 1.12rem; } #whereY { margin-top: 10px; } .picks { min-height: 2.9em; } .picks button, .farms button { all: unset; cursor: pointer; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; } .picks button[aria-current] { color: var(--ink); font-weight: 650; text-decoration: none; } .picks button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; } a.btn { display: inline-flex; align-items: center; text-decoration: none; } #cheap .row { margin-top: 18px; } #cheap { padding-bottom: 56px; } #cheap .under { margin-top: 18px; }
+@media (max-width: 760px) { .c0 { order: 2; padding: 16px 16px 6px; margin: 0; border-bottom: 0; border-top: 1px solid var(--line); } .controls { order: 2; } .picks { line-height: 2.1; } #askNote { min-height: 0; } .farms th:nth-child(2), .farms td:nth-child(2), .farms th:nth-child(3), .farms td:nth-child(3) { display: none; } .farms button { padding-block: 10px; } }
+#placeNote { margin-top: 6px; }
+.c0 .note { max-width: 58ch; }
+.near td, .near td:nth-child(2) { width: auto; } .near tbody th { width: 21%; font-weight: 650; } .near td:nth-child(3) { width: 24%; } .near .up { color: var(--good); font-weight: 650; white-space: nowrap; }
+@media (max-width: 760px) { .near thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; } .near caption { display: block; } .near, .near tbody, .near tr, .near th, .near td { display: block; } .near tr { padding: 10px 0; border-bottom: 1px solid var(--line); } .near tbody th, .near td, .near td:nth-child(2), .near td:nth-child(3) { width: auto; padding: 1px 0; border: 0; } .near td:nth-child(2)::after { content: " a year"; font-weight: 400; color: var(--soft); } .near td:nth-child(3)::after { content: " for cables and permits"; color: var(--soft); } }
