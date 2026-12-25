@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spend the power nobody can use | SolarPunk</title>
-<meta name="claude:search" content="An interactive simulator covering 54 real British wind farms and a German solar farm. Put a heat, Bitcoin, AI or hydrogen machine beside one, run it on power with no buyer, pay the farm what the grid pays it, and see at which farms it makes money. Looks like a light software dashboard with charts.">
 <meta name="description" content="Pick one of 54 real British wind farms, put a machine beside it, and see whether using its switched-off power pays, even after paying the farm in full. Open data, free to download.">
 <link rel="canonical" href="https://spectating101.github.io/solarpunk/">
 <meta property="og:type" content="website">
@@ -30,50 +29,51 @@
 <p class="fail" id="fail" hidden>The simulator did not load. Reload the page to try again.</p>
 <section class="intro">
   <h1>Spend the power nobody can use</h1>
-  <p>On windy days the grid can’t carry all of Scotland’s wind power, so it pays farms to switch off. Pick one of 54 real British wind farms, put a machine beside it to use that power on the spot, and see whether it pays once the farm gets its money too.</p>
+  <p>Britain pays wind farms to switch off when the grid is full. Put a machine beside one of 54 real farms and see whether using that power pays instead.</p>
 </section>
 
-<section class="app" aria-label="Simulator">
-  <div class="outcome">
-    <div class="verdict ok" id="verdict"><h2 id="vLabel">After the machine’s yearly cost</h2><p class="big"><strong id="vHead">Makes €274,300 a year</strong><span id="payMini"></span></p><p id="vText">It sells €493,900 of heat, pays the farm €168,200 a year and €51,500 for the machine, and uses 47% of the spare power.<span> It pays for itself in about 1.4 years.</span></p></div>
-    <div class="pay" id="pay">
-      <fieldset class="seg proof">
-        <legend>For the coins: who measured it?</legend>
-        <div class="track">
-          <label><input type="radio" name="proof" value="meter" checked form="controls"><span>Outside meters</span></label>
-          <label><input type="radio" name="proof" value="file" form="controls"><span>Only the owner</span></label>
-        </div>
-      </fieldset>
-      <p class="big"><strong id="payHead">Creates 9,471,186 test coins</strong></p><p id="payText">One for every 1.05 kWh of spare power spent. 1,031 MWh didn’t count, because the rule first needs ten days with nothing spare to compare with.</p>
+<form class="app" id="controls" aria-label="Simulator" autocomplete="off">
+  <div class="flow">
+    <div class="from">
+      <div><p class="big" id="srcHead">63% has no buyer</p><p id="srcText">of the wind at Viking</p></div>
+      <svg id="pipe" viewBox="0 0 64 72" aria-hidden="true"></svg>
+      <div><p class="big" id="machHead">Makes heat</p><p id="machText">A 3 MW boiler takes 47%. The rest is lost.</p></div>
     </div>
-    <div class="terms"><p id="cond">Assumes a buyer for everything it makes. If it all has to be paid back in five years, that leaves about €784,500 for cables, land and permits.</p><p>Test coins have no monetary value and are not for sale.</p></div>
-    <p class="sr" id="say" role="status"></p>
+    <svg id="pipe2" viewBox="0 0 40 72" aria-hidden="true"></svg>
+    <div class="verdict ok" id="verdict"><p class="big"><strong id="vHead">Makes £229,500 a year</strong><span id="payMini">9.47m test coins</span></p><p id="vLabel">After paying the farm and the machine</p></div>
+    <div class="pay ok" id="pay"><p class="big"><strong id="payHead">9,471,186 test coins</strong></p><p>No monetary value, not for sale</p></div>
+  </div>
+  <p class="sr" id="say" role="status"></p>
+
+  <div class="main4">
+    <div class="field"><label for="place">Which farm?</label><select id="place"><option value="viking">Viking</option></select>
+      <p class="note bad" id="placeFail" role="alert" hidden>That farm’s data did not load. Check your connection and try again.</p></div>
+    <div class="field"><label for="way">Use the power to</label><select id="way"><option value="heat">Make heat</option><option value="mining">Mine Bitcoin</option><option value="compute">Run AI computing</option><option value="fuel">Make hydrogen</option><option value="battery">Store it in a battery</option></select></div>
+    <div class="field"><label for="mw">Machine size</label><div class="slide"><input type="range" id="mw" min="0.5" max="10" step="0.5" value="3"><output id="mwOut" for="mw" aria-live="off">3 MW</output></div><p class="note">Beside a 10 MW share of the farm.</p></div>
+    <div class="field"><label for="coinAt">If someone paid for the coins</label><div class="slide"><input type="range" id="coinAt" min="0" max="12" step="0.5" value="0"><output id="coinOut" for="coinAt" aria-live="off">0p</output></div><p class="note" id="coinNote">Per coin. Nobody pays for them today.</p></div>
+  </div>
+  <div class="detail"><p id="vText">It sells £413,300 of heat, pays the farm £140,700 a year and £43,100 for the machine, and uses 47% of the spare power.<span> It pays for itself in about 1.4 years.</span></p><p id="cond">Assumes a buyer for everything it makes. If it all has to be paid back in five years, that leaves about £656,400 for cables, land and permits.</p></div>
+
+  <div class="c0">
+    <h2 id="whereHead">Heat pays at 8 of 54 British wind farms</h2>
+    <p class="note">Each dot is a real farm. In the green, the machine can pay the farm what the grid does and still make money. <span id="whereWay">It follows your machine, size and prices, on spare power only.</span></p>
+    <p class="note" id="whereY">The most the boiler can pay, per MWh</p>
+    <svg id="where" class="plot" role="img" aria-label="Farms where the machine pays"></svg>
+    <p class="note picks" id="picks"></p>
+    <label class="tick"><input type="checkbox" id="keep"><span>Let old farms claim their subsidy too</span></label>
   </div>
 
-  <form class="controls" id="controls" autocomplete="off">
-    <div class="field"><label for="place">Which farm?</label><select id="place"><option value="viking">Viking</option></select>
-      <p class="note" id="placeNote">Opened 2024, 443 MW. The grid switched off 63% of what it could make, 1,142 GWh in the year. Its price contract, about £73 per MWh, starts in 2027.</p>
-      <p class="note bad" id="placeFail" role="alert" hidden>That farm’s data did not load. Check your connection and try again.</p>
-    </div>
+  <div class="rail">
+    <p class="note" id="placeNote">Opened 2024, 443 MW. The grid switched off 63% of what it could make, 1,142 GWh in the year. Its price contract, about £73 per MWh, starts in 2027.</p>
     <fieldset class="list" id="deals">
       <legend>What does the farm get?</legend>
-      <label><input type="radio" name="deal" value="grid" checked><span id="dealGrid">What the grid pays it: €15</span></label>
+      <label><input type="radio" name="deal" value="grid" checked><span id="dealGrid">What the grid pays it: £13</span></label>
       <label hidden><input type="radio" name="deal" value="kept"><span id="dealKept">That, less its subsidy</span></label>
       <label><input type="radio" name="deal" value="none"><span>Nothing</span></label>
       <label><input type="radio" name="deal" value="other"><span>Another price</span></label>
-      <div class="slide" id="askBox" hidden><input type="range" id="ask" min="0" max="120" step="5" value="40" aria-label="Price paid to the farm, euros per MWh"><output id="askOut" for="ask" aria-live="off">€40</output></div>
-      <p class="note" id="askNote">The grid paid it £13 (€15) per MWh to switch off. The machine pays the same instead. We assume the farm keeps its normal sale of that power.</p>
+      <div class="slide" id="askBox" hidden><input type="range" id="ask" min="0" max="120" step="5" value="40" aria-label="Price paid to the farm, per MWh"><output id="askOut" for="ask" aria-live="off">£40</output></div>
+      <p class="note" id="askNote">The grid paid it £13 per MWh to switch off. The machine pays the same instead. We assume the farm keeps its normal sale of that power.</p>
     </fieldset>
-    <fieldset class="list">
-      <legend>What do you do with the power?</legend>
-      <label><input type="radio" name="way" value="heat" checked><span>Make heat</span></label>
-      <label><input type="radio" name="way" value="mining"><span>Mine Bitcoin</span></label>
-      <label><input type="radio" name="way" value="compute"><span>Run AI computing</span></label>
-      <label><input type="radio" name="way" value="fuel"><span>Make hydrogen</span></label>
-      <label><input type="radio" name="way" value="battery"><span>Store it in a battery instead</span></label>
-    </fieldset>
-    <div class="field"><label for="mw">Machine size</label><div class="slide"><input type="range" id="mw" min="0.5" max="10" step="0.5" value="3"><output id="mwOut" for="mw" aria-live="off">3 MW</output></div><p class="note">Beside a 10 MW share of the farm.</p></div>
-    <div class="field"><label for="coinAt">What if someone paid for the coins?</label><div class="slide"><input type="range" id="coinAt" min="0" max="12" step="0.5" value="0"><output id="coinOut" for="coinAt" aria-live="off">0¢</output></div><p class="note" id="coinNote">Per coin. Nobody pays for them today.</p></div>
     <fieldset class="seg">
       <legend>The machine</legend>
       <div class="track">
@@ -81,40 +81,40 @@
         <label><input type="radio" name="owned" value="yes"><span>Already own it</span></label>
       </div>
     </fieldset>
-    <div class="field"><label for="upTo">Run when power sells for up to</label><div class="slide"><input type="range" id="upTo" min="0" max="80" step="5" value="0"><output id="upOut" for="upTo" aria-live="off">€0</output></div><p class="note" id="upNote">Per MWh. At €0 it runs only on spare power.</p></div>
+    <fieldset class="seg proof">
+      <legend>For the coins: who measured it?</legend>
+      <div class="track">
+        <label><input type="radio" name="proof" value="meter" checked><span>Outside meters</span></label>
+        <label><input type="radio" name="proof" value="file"><span>Only the owner</span></label>
+      </div>
+      <p class="note" id="payText">One coin for every 1.05 kWh of spare power spent. 1,031 MWh didn’t count, because the rule first needs ten days with nothing spare to compare with.</p>
+    </fieldset>
+    <div class="field"><label for="upTo">Run when power sells for up to</label><div class="slide"><input type="range" id="upTo" min="0" max="80" step="5" value="0"><output id="upOut" for="upTo" aria-live="off">£0</output></div><p class="note" id="upNote">Per MWh. At £0 it runs only on spare power.</p></div>
     <details class="prices"><summary>Change the prices</summary>
-      <div class="field" id="earnBox"><label for="earn" id="earnLabel">Earns per MWh used</label><div class="num"><span>€</span><input type="number" id="earn" min="0" max="10000" step="1" inputmode="numeric"></div></div>
-      <div class="field"><label for="capex" id="capLabel">Machine price per kW</label><div class="num"><span>€</span><input type="number" id="capex" min="0" max="100000" step="1" inputmode="numeric"></div></div>
+      <div class="field" id="earnBox"><label for="earn" id="earnLabel">Earns per MWh used</label><div class="num"><span>£</span><input type="number" id="earn" min="0" max="10000" step="any" inputmode="decimal"></div></div>
+      <div class="field"><label for="capex" id="capLabel">Machine price per kW</label><div class="num"><span>£</span><input type="number" id="capex" min="0" max="100000" step="any" inputmode="decimal"></div></div>
       <button type="button" class="btn" id="restore">Back to sourced prices</button>
     </details>
-  </form>
-
-  <div class="charts">
-    <div class="c0">
-      <h2 id="whereHead">Heat pays at 8 of 54 British wind farms</h2>
-      <p class="note">Each dot is a real farm. In the green, the machine can pay the farm what the grid does and still make money. <span id="whereWay">It follows your machine, size and prices, on spare power only.</span> Pick a dot to load that farm.</p>
-      <p class="note" id="whereY">The most the boiler can pay, per MWh</p>
-      <svg id="where" class="plot" role="img" aria-label="Every farm: what it needs against what the machine can pay"></svg>
-      <p class="note picks" id="picks"></p>
-      <label class="tick"><input type="checkbox" id="keep"><span>Let old farms claim their subsidy too</span></label>
-    </div>
-    <div class="c1">
-      <div class="chead"><h2 id="monthTitle">Spare power each month (MWh)</h2><p class="key"><span class="k spent"></span><span id="useKey">Spent</span><span class="k waste"></span>Left unused</p></div>
-      <svg id="months" class="plot" role="img" aria-label="Spare power each month"></svg>
-    </div>
-    <div class="c2">
-      <div class="chead"><h2 id="dayTitle">One day</h2><div class="step"><button type="button" id="prev" aria-label="Previous day"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></button><button type="button" id="nextDay" aria-label="Next day"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button></div><p class="key"><span class="k line"></span><span id="farmKey">Farm output (MW)</span><span class="k free"></span><span id="freeKey">Price at zero or less</span></p></div>
-      <svg id="day" class="plot" role="img" aria-label="Output and price through one day"></svg>
-      <p class="note" id="chartNote">Pick a month above to jump to its biggest spare day, or use the arrows.</p>
-    </div>
   </div>
 
   <div class="results">
     <h2>All five, same farm and size</h2>
     <ul id="ways" class="checks ways"></ul>
-    <p class="note">Left over each year, after the machine’s yearly cost. One year of real data, a 10 MW share of the farm, and simple machines that switch on and off at once.</p>
+    <p class="note">Left over each year, after the machine’s yearly cost. One year of real data, and simple machines that switch on and off at once.</p>
   </div>
-</section>
+
+  <div class="lower">
+  <div class="c1">
+    <div class="chead"><h2 id="monthTitle">Spare power each month (MWh)</h2><p class="key"><span><i class="k spent"></i><span id="useKey">Spent</span></span><span><i class="k waste"></i>Left unused</span></p></div>
+    <svg id="months" class="plot" role="img" aria-label="Spare power by month"></svg>
+    <p class="note" id="chartNote">Pick a month above to jump to its biggest spare day, or use the arrows.</p>
+  </div>
+  <div class="c2">
+    <div class="chead"><h2 id="dayTitle">One day</h2><div class="step"><button type="button" id="prev" aria-label="Previous day"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></button><button type="button" id="nextDay" aria-label="Next day"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button></div><p class="key"><span><i class="k line"></i><span id="farmKey">What it could make (MW)</span></span><span><i class="k free"></i><span id="freeKey">Switched off by the grid</span></span></p></div>
+    <svg id="day" class="plot" role="img" aria-label="One day"></svg>
+  </div>
+  </div>
+</form>
 
 <section class="find" id="cheap">
   <h2>The farm’s subsidy decides it, more than the wind</h2>
@@ -127,14 +127,14 @@
     <caption>The eight farms, and who is nearby</caption>
     <thead><tr><th scope="col">Farm</th><th scope="col">Left over a year</th><th scope="col">For cables, land and permits, if paid back in five years</th><th scope="col">Cable that would buy</th><th scope="col">Nearby, in a straight line</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Viking</th><td class="up">+€274,300</td><td>€784,500</td><td>3.3 to 4.5 km</td><td>Voe, 4 km. Lerwick, 21 km</td></tr>
-      <tr><th scope="row">Gordonbush Extension</th><td class="up">+€241,100</td><td>€658,600</td><td>2.8 to 3.7 km</td><td>Clynelish and Brora distilleries, 9 km</td></tr>
-      <tr><th scope="row">Dorenell</th><td class="up">+€183,000</td><td>€438,500</td><td>1.9 to 2.5 km</td><td>Glenrinnes and Allt-a-Bhainne distilleries, 7 km. Dufftown, 11 km</td></tr>
-      <tr><th scope="row">Beinn an Tuirc 3</th><td class="up">+€143,300</td><td>€288,200</td><td>1.2 to 1.6 km</td><td>Carradale, 8 km. Campbeltown and its distilleries, 16 km</td></tr>
-      <tr><th scope="row">Benbrack</th><td class="up">+€102,500</td><td>€133,400</td><td>0.6 to 0.8 km</td><td>Dalmellington, 8 km</td></tr>
-      <tr><th scope="row">Cumberhead</th><td class="up">+€37,200</td><td>Nothing</td><td>None</td><td>Coalburn, 5 km. Lesmahagow, 9 km</td></tr>
-      <tr><th scope="row">North Kyle</th><td class="up">+€15,400</td><td>Nothing</td><td>None</td><td>Dalmellington, about 7 km</td></tr>
-      <tr><th scope="row">Hagshaw Hill</th><td class="up">+€4,100</td><td>Nothing</td><td>None</td><td>Douglas, 2 km. Lesmahagow, 9 km</td></tr>
+      <tr><th scope="row">Viking</th><td class="up">+£229,500</td><td>£656,400</td><td>3.3 to 4.5 km</td><td>Voe, 4 km. Lerwick, 21 km</td></tr>
+      <tr><th scope="row">Gordonbush Extension</th><td class="up">+£201,700</td><td>£551,000</td><td>2.8 to 3.7 km</td><td>Clynelish and Brora distilleries, 9 km</td></tr>
+      <tr><th scope="row">Dorenell</th><td class="up">+£153,100</td><td>£366,900</td><td>1.9 to 2.5 km</td><td>Glenrinnes and Allt-a-Bhainne distilleries, 7 km. Dufftown, 11 km</td></tr>
+      <tr><th scope="row">Beinn an Tuirc 3</th><td class="up">+£119,900</td><td>£241,200</td><td>1.2 to 1.6 km</td><td>Carradale, 8 km. Campbeltown and its distilleries, 16 km</td></tr>
+      <tr><th scope="row">Benbrack</th><td class="up">+£85,700</td><td>£111,600</td><td>0.6 to 0.8 km</td><td>Dalmellington, 8 km</td></tr>
+      <tr><th scope="row">Cumberhead</th><td class="up">+£31,200</td><td>Nothing</td><td>None</td><td>Coalburn, 5 km. Lesmahagow, 9 km</td></tr>
+      <tr><th scope="row">North Kyle</th><td class="up">+£12,900</td><td>Nothing</td><td>None</td><td>Dalmellington, about 7 km</td></tr>
+      <tr><th scope="row">Hagshaw Hill</th><td class="up">+£3,430</td><td>Nothing</td><td>None</td><td>Douglas, 2 km. Lesmahagow, 9 km</td></tr>
     </tbody>
   </table></div>
   <p class="under"><b>Distance is the hard part.</b> A power company in southern England charges <a href="https://www.ssen.co.uk/globalassets/library/charging-statements-sepd/202627/statement-of-methodology-charges-connection-to-souther-electric-power-distribution-plcs-electricity-distribution-system-v1.47.pdf">£147 to £197 a metre</a> to lay 11 kV cable in open ground. With a 3 MW boiler, only Viking’s money might reach a neighbour, and that is a village. A 7.5 MW boiler, about the most one such cable can feed, could just reach the distilleries near Dorenell and Gordonbush Extension. That counts nothing but cable.</p>
@@ -170,14 +170,14 @@
     <thead><tr><th scope="col">If each coin earned</th><th scope="col">Farms where heat pays</th></tr></thead>
     <tbody>
       <tr><th scope="row">Nothing, as today</th><td><b class="yes">8</b> of 54</td></tr>
-      <tr><th scope="row">1 cent</th><td><b class="yes">13</b> of 54</td></tr>
-      <tr><th scope="row">5 cents</th><td><b class="yes">18</b> of 54</td></tr>
-      <tr><th scope="row">8 cents</th><td><b class="yes">27</b> of 54</td></tr>
-      <tr><th scope="row">10 cents</th><td><b class="yes">33</b> of 54</td></tr>
+      <tr><th scope="row">1p</th><td><b class="yes">13</b> of 54</td></tr>
+      <tr><th scope="row">4p</th><td><b class="yes">18</b> of 54</td></tr>
+      <tr><th scope="row">6p</th><td><b class="yes">22</b> of 54</td></tr>
+      <tr><th scope="row">8p</th><td><b class="yes">33</b> of 54</td></tr>
     </tbody>
   </table></div>
-  <p class="under">At the middle one of those 32 farms, a coin would have to earn 7.3 cents. The grid now pays that kind of farm about 10.3 cents to waste the same power. The coin is the proof such a buyer would need: outside meters saw that the power was spare and that it was really used.</p>
-  <p class="under">Nobody has agreed to pay this. It also depends on the rules letting a machine take over the grid’s payment, which is <a href="#limits">not settled</a>. <a href="#controls">Try a price in the simulator</a>.</p>
+  <p class="under">At the middle one of those 32 farms, a coin would have to earn 6.1p. The grid now pays that kind of farm about 8.6p to waste the same power. The coin is the proof such a buyer would need: outside meters saw that the power was spare and that it was really used.</p>
+  <p class="under">Nobody has agreed to pay this. It also depends on the rules letting a machine take over the grid’s payment, which is <a href="#limits">not settled</a>. <a href="#coinAt">Try a price in the simulator</a>.</p>
 </section>
 
 <section class="find" id="coin">
@@ -208,36 +208,40 @@
 </section>
 
 <section class="find" id="limits">
-  <h2>What this leaves out</h2>
+  <h2>What could make this wrong</h2>
+  <div class="claims">
+    <div><h3>The farm might lose its normal sale</h3><p>We assume the machine replaces only the grid’s payment, and the farm still sells that power as usual. A <a href="https://era.ed.ac.uk/server/api/core/bitstreams/507d00a9-8567-4b11-bd16-158f466775bf/content">2022 study for ClimateXchange</a> sets the same bar, but says the rules for a machine behind the farm’s own meter are not settled. If the farm lost that sale too, heat would pay at none of the 54.</p></div>
+    <div><h3>There may be nobody to buy the heat</h3><p>Heat needs a factory or heating network next door, and many wind farms have neither. A customer needing 1 MW all year could get 45% of its heat this way at Viking and 30% at Dorenell, so it needs a second source.</p></div>
+    <div><h3>It is one year, checked only by us</h3><p>The data runs from December 2025 to November 2026. Payments and power prices move, and a <a href="https://www.power-technology.com/?p=382178">new line to England</a> due in April 2029 may shrink Scotland’s surplus. Nothing here has been peer reviewed.</p></div>
+  </div>
+  <details class="prices all54"><summary>All assumptions, prices and sources</summary>
   <div class="all">
     <div><h3>About the model</h3><ul>
       <li>One year, December 2025 to November 2026.<span>It covers British onshore farms registered with the grid at 50 MW or more, with at least 1 GWh switched off. Each is scaled to 10 MW so they compare. Two unnamed groups are left out, and so are farms at sea.</span></li>
       <li>In Britain, spare means switched off by the grid.<span>That is the farm’s own forecast minus the level it was held to. We lowered forecasts that ran above the meters. Hours priced at zero or less also count.</span></li>
       <li>In Germany, spare means a market price of zero or less.<span>Others still used some of that power for no money. Power that was switched off is not counted.</span></li>
-      <li>We assume the machine replaces the grid’s payment and nothing else.<span>The farm still gets its switch-off order and keeps its normal sale of that power. A <a href="https://era.ed.ac.uk/server/api/core/bitstreams/507d00a9-8567-4b11-bd16-158f466775bf/content">2022 study for ClimateXchange</a> sets the same bar, but says the rules for a machine behind the farm’s own meter are not settled. If the farm lost its normal sale too, heat would pay at none of the 54.</span></li>
-      <li>The grid’s payments move with the market.<span>Dorenell’s contract guarantees it £120 per MWh, and the grid makes up the gap to the market price: £42 the year before, £11 this year. If power there sold for less than about £88, heat would stop paying, as it did the year before. Contracts at Viking, North Kyle and Hagshaw Hill <a href="https://dp.lowcarboncontracts.uk/dataset/cfd-contract-portfolio-status">start in 2027</a>, at roughly £63 to £73. That is below this year’s average market price of £112, so they should not make the power dearer unless prices fall a long way. We use Elexon’s early settlement figures, at £0.84 to the euro.</span></li>
+      <li>The grid’s payments move with the market.<span>Dorenell’s contract guarantees it £120 per MWh, and the grid makes up the gap to the market price: £42 the year before, £11 this year. If power there sold for less than about £88, heat would stop paying, as it did the year before. Contracts at Viking, North Kyle and Hagshaw Hill <a href="https://dp.lowcarboncontracts.uk/dataset/cfd-contract-portfolio-status">start in 2027</a>, at roughly £63 to £73. That is below this year’s average market price of £112, so they should not make the power dearer unless prices fall a long way. We use Elexon’s early settlement figures.</span></li>
       <li>Who has the old subsidy is our inference.<span>We count farms that opened by March 2019 without a newer contract, from the <a href="https://www.gov.uk/government/publications/renewable-energy-planning-database-quarterly-extract">government’s project list</a>. It ends between 2027 and 2037, so a machine relying on it must pay for itself sooner. None of these farms is on the official list of newer contracts. We could not check them against Ofgem’s own register. Ofgem would have to approve each farm’s change.</span></li>
-      <li>A buyer takes everything it makes.<span>Heat needs a factory or heating network next door, and many wind farms have neither. A customer needing 1 MW all year could get 45% of its heat this way at Viking and 30% at Dorenell. The longest wait for spare power was 15 days at Viking and 27 at Dorenell, so it needs a second source.</span></li>
-      <li>Scotland’s surplus may shrink.<span>A new power line to England is <a href="https://www.power-technology.com/?p=382178">due in April 2029</a>, so we show what is left after a five-year payback.</span></li>
+      <li>The heat comes and goes.<span>The longest wait for spare power was 15 days at Viking and 27 at Dorenell, so it needs a second source.</span></li>
       <li>The battery only does this one job.<span>It is charged once a day, holds four hours and returns 90%. Real batteries earn from other work too.</span></li>
     </ul></div>
-    <div><h3>Where the prices come from</h3><ul>
-      <li>Heat: €45 per MWh, €150 per kW<span>Near the gas it replaces, <a href="https://ieefa.org/resources/eu-household-gas-prices-could-rise-further-2027">€43 on average</a> in early 2026. <a href="https://www.theclimatedrive.org/action-library/switch-to-industrial-electric-boilers">Boilers cost €150 to €200</a>.</span></li>
-      <li>Bitcoin: €56 per MWh, €348 per kW<span><a href="https://ziven.io/bitcoin-mining/hashrate">Mining income on 24 December 2026</a> and a <a href="https://hashfloor.com/blog/antminer-s21-review-2026-secondary-market-value">used Antminer S21</a>.</span></li>
-      <li>AI: €1,888 per MWh, €26,231 per kW<span><a href="https://getdeploying.com/gpus/nvidia-h100">Spot rental and server price</a> for H100 chips, rented out every hour they run.</span></li>
-      <li>Hydrogen: €155 per MWh, €1,798 per kW<span>German green hydrogen at <a href="https://brawlstreetjournal.substack.com/p/insulated-from-reality">about €256 per MWh</a>, after the losses in making it. Chinese equipment costs less than half as much.</span></li>
-      <li>Battery: €524 per kW for four hours<span><a href="https://ember-energy.org/latest-insights/batteries-have-unlocked-the-era-of-anytime-solar/">$140 per kWh</a> in 2025.</span></li>
+    <div><h3>Where the prices come from</h3><p>Most were quoted in euros or dollars. We changed euros at £0.84.</p><ul>
+      <li>Heat: £38 per MWh, £126 per kW<span>We used €45 and €150. Near the gas it replaces, <a href="https://ieefa.org/resources/eu-household-gas-prices-could-rise-further-2027">€43 on average</a> in early 2026. <a href="https://www.theclimatedrive.org/action-library/switch-to-industrial-electric-boilers">Boilers cost €150 to €200</a>.</span></li>
+      <li>Bitcoin: £47 per MWh, £291 per kW<span><a href="https://ziven.io/bitcoin-mining/hashrate">Mining income on 24 December 2026</a> and a <a href="https://hashfloor.com/blog/antminer-s21-review-2026-secondary-market-value">used Antminer S21</a>.</span></li>
+      <li>AI: £1,580 per MWh, £21,948 per kW<span><a href="https://getdeploying.com/gpus/nvidia-h100">Spot rental and server price</a> for H100 chips, rented out every hour they run.</span></li>
+      <li>Hydrogen: £130 per MWh, £1,504 per kW<span>German green hydrogen at <a href="https://brawlstreetjournal.substack.com/p/insulated-from-reality">about €256 per MWh</a>, after the losses in making it. Chinese equipment costs less than half as much.</span></li>
+      <li>Battery: £438 per kW for four hours<span><a href="https://ember-energy.org/latest-insights/batteries-have-unlocked-the-era-of-anytime-solar/">$140 per kWh</a> in 2025.</span></li>
     </ul></div>
     <div><h3>Our own assumptions</h3><ul>
       <li>Money costs 7% a year, and upkeep is 2% of the machine’s price.<span>Machines last 20 years (heat), 15 (hydrogen, battery), 5 (AI) and 3 (Bitcoin).</span></li>
       <li>The coin is a test, not a currency.<span>Its <a href="https://sepolia.etherscan.io/tx/0xffcd7ea74efb0226a5ef3dd5b9a9fee5be9e09a0d3b024f68163e9d4ed2d4f22">first public run</a> made 567,581 test coins from power really switched off in Shetland in November 2026. The boiler was a model, and we signed for it ourselves.</span></li>
       <li>The coin rule can still be fooled.<span>Using less than normal on ordinary days lowers “usual”, and moving a machine onto the meter looks like extra use.</span></li>
-      <li>Nothing here has been peer reviewed.<span>Home readings: Ausgrid, 2012 to 2013, and Low Carbon London, UK Power Networks, CC BY 4.0. Power data: Bundesnetzagentur, SMARD.de, CC BY 4.0, through <a href="https://energy-charts.info">energy-charts.info</a>. Contains BMRS data © Elexon Limited copyright and database right 2026. Farm details: Renewable Energy Planning Database. Contracts: Low Carbon Contracts Company. Both Open Government Licence v3.0.</span></li>
     </ul></div>
   </div>
+  </details>
 </section>
 </main>
-<footer><p>SolarPunk is an independent project. The code is on <a href="https://github.com/Spectating101/solarpunk">GitHub</a>. Found a mistake? <a href="https://github.com/Spectating101/solarpunk/issues">Report it there</a>. This is not financial advice.</p></footer>
+<footer><p>SolarPunk is an independent project. The code is on <a href="https://github.com/Spectating101/solarpunk">GitHub</a>. Found a mistake? <a href="https://github.com/Spectating101/solarpunk/issues">Report it there</a>. This is not financial advice.</p><p>Contains BMRS data © Elexon Limited copyright and database right 2026. Farm details from the Renewable Energy Planning Database and contracts from the Low Carbon Contracts Company, both under the Open Government Licence v3.0. Power prices: Bundesnetzagentur, SMARD.de, CC BY 4.0, through <a href="https://energy-charts.info">energy-charts.info</a>. Home readings: Ausgrid, and Low Carbon London, UK Power Networks, CC BY 4.0.</p></footer>
 <script type="module" src="surplus.js"></script>
 <script>(function(){function f(){if(!window.surplus)document.getElementById('fail').hidden=false}addEventListener('error',f,true);addEventListener('load',function(){setTimeout(f,3000)})})()</script>
 </body>
