@@ -5,8 +5,8 @@
 Wind and solar farms are often switched off, or paid nothing, because nobody can use the power at that moment. This project asks what happens if you spend it on the spot instead of storing it, and how anyone could prove that you did.
 
 - **Simulator** (front page): put a boiler, a Bitcoin miner, AI chips or a hydrogen plant beside a Scottish wind farm or a German solar farm. Run it on a year of power that had no buyer and compare it with a battery.
-- **The coin rule:** a test coin is created only for power that was spare, was used in the same hour, and came on top of what that meter usually uses, added up over a whole month. The code is `measure/measure.js`, the same file the engine runs.
-- **Measure** (`measure/`): give it your own meter readings and the hours when power was spare. It works out how much extra was used, tests that against chance, and says how many test coins it would make. Nothing is uploaded.
+- **The coin rule:** a test coin is created only for power that was spare, was used in the same hour, and came on top of what that meter usually uses, added up over a whole month. People's use is also compared with homes that got no offer, and the smaller answer counts. The code is `measure/measure.js`, the same file the engine runs.
+- **Measure** (`measure/`): give it meter readings, the hours when power was spare, and homes that got no offer. It works out how much extra was used, tests that against chance, and says how many test coins it would make. Nothing is uploaded.
 - **Fake a home** (`fake.html`): tamper with solar readings and see which checks notice.
 - **Research** (`research/`): eight studies, each with the predictions that turned out wrong.
 - **Check a file** (`check/`): screen your own solar CSV in the browser. Nothing is uploaded.
@@ -25,7 +25,7 @@ Static files, no build step: `python3 -m http.server` in this folder.
 ## Studies in this repository
 
 - `studies/usual-use/`: does the coin rule pay people who did nothing? Compared with OpenDSM on real homes.
-- `studies/london/`: the rule on 914 London homes that really were offered cheap hours. It finds them, and counts too much.
+- `studies/london/`: the rule on 914 London homes that really were offered cheap hours. The first version counted too much, so it was changed and tested again on homes kept back.
 - `studies/chance/`: how often the Measure page is fooled by chance.
 - `studies/scottish-wind/`: how many hours a machine could run on switched-off British wind.
 - `studies/day-spike/`: why a sunny day after rain looks like fraud.
