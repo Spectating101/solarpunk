@@ -1,0 +1,61 @@
+{
+ "Dorenell": {
+  "ids": [
+   "AAA-DOR-182"
+  ],
+  "strike": 120.3,
+  "starts": null
+ },
+ "Kype Muir": {
+  "ids": [
+   "AAA-BAN-189"
+  ],
+  "strike": 120.3,
+  "starts": null
+ },
+ "Middle Muir": {
+  "ids": [
+   "AAA-BAN-192"
+  ],
+  "strike": 120.3,
+  "starts": null
+ },
+ "Benbrack": {
+  "ids": [
+   "AR5-BWI-610",
+   "AR6-BEN-610",
+   "AR6-BWA-610"
+  ],
+  "strike": 76.6,
+  "starts": null
+ },
+ "Viking": {
+  "ids": [
+   "AR4-VWF-910",
+   "AR5-VWA-910"
+  ],
+  "strike": 73.4,
+  "starts": "2027"
+ },
+ "North Kyle": {
+  "ids": [
+   "AR4-NKE-610"
+  ],
+  "strike": 63.1,
+  "starts": "2027"
+ },
+ "Hagshaw Hill": {
+  "ids": [
+   "AR4-HHR-610"
+  ],
+  "strike": 63.1,
+  "starts": "2027"
+ },
+ "Limekiln": {
+  "ids": [
+   "AR5-LIW-610"
+  ],
+  "strike": 77.7,
+  "starts": "2028"
+ }
+}

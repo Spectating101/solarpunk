@@ -1,0 +1,3 @@
+// Both at once: the farm wants 20 pounds more and everything is paid back in five years.
+import * as M from '../site/spend.js';import gb from '../site/farms/gb.js';import L from '../site/farms/list.js';
+for(const [t,add,years] of [['as the headline',0,20],['five years',0,5],['20 pounds more',20,20],['five years and 10 pounds more',10,5],['five years and 20 pounds more',20,5]]){const p=[];for(const f of L){const S=M.windSite({...gb,...(await import(`../site/farms/${f.id}.js`)).default,name:f.name},f.id),r=M.spend(S,{mw:3,ask:Math.max(0,f.paid)+add/.8367});if(M.money(r,{mw:3,...M.WAYS.heat,years}).net>0)p.push(f.name)}console.log(t,p.length,p.join(', '))}

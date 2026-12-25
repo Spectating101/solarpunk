@@ -5,7 +5,8 @@
 Wind and solar farms are often switched off, or paid nothing, because nobody can use the power at that moment. This project asks what happens if you spend it on the spot instead of storing it, and how anyone could prove that you did.
 
 - **Simulator** (front page): pick one of 54 real British wind farms, or a German solar farm. Put a boiler, a Bitcoin miner, AI chips or a hydrogen plant beside it, run it on a year of power that had no buyer, and pay the farm what the grid pays it. A chart shows at which farms it still makes money.
-- **The result:** heat pays at 8 of the 54 farms even after the farm is paid in full. Five of those also pass when prices are made worse. What decides it is mostly the farm's subsidy. Every farm is in [`farms/british-farms.csv`](farms/british-farms.csv).
+- **The result:** heat pays at 8 of the 54 farms even after the farm is paid in full. Five of those also pass when any one price is made worse, though not when several are. What decides it is mostly the farm's subsidy. Every farm is in [`farms/british-farms.csv`](farms/british-farms.csv).
+- **What the coin is for:** at another 32 farms heat falls short, but would pay if the grid passed on, as a price per coin, what it now spends on switching them off. Nobody has agreed to that. The simulator lets you try a price.
 - **The coin rule:** a test coin is created only for power that was spare, was used in the same hour, and came on top of what that meter usually uses, added up over a whole month. People's use is also compared with homes that got no offer, and the smaller answer counts. The code is `measure/measure.js`, the same file the engine runs.
 - **Measure** (`measure/`): give it meter readings, the hours when power was spare, and homes that got no offer. It works out how much extra was used, tests that against chance, and says how many test coins it would make. Nothing is uploaded.
 - **Extra use** (`extra/`): the same measurement for anyone running a free or cheap power scheme, without the coins.
@@ -37,6 +38,7 @@ Static files, no build step: `python3 -m http.server` in this folder.
 
 - British wind: contains BMRS data © Elexon Limited copyright and database right 2026.
 - British farm details: Renewable Energy Planning Database, Q3 2026. Contains public sector information licensed under the Open Government Licence v3.0.
+- British price contracts: Low Carbon Contracts Company, Open Government Licence v3.0.
 - German prices and solar: Bundesnetzagentur, SMARD.de, CC BY 4.0, through energy-charts.info.
 - Homes: Ausgrid solar home electricity data, CC BY 3.0 AU, with home numbers removed.
 - Hong Kong rooftops: HKUST, CC0, doi 10.5061/dryad.m37pvmd99.
