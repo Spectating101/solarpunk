@@ -22,7 +22,7 @@
 <body>
 <header class="bar">
   <a class="brand" href="index.html">SolarPunk</a>
-  <nav aria-label="Main"><a href="index.html" aria-current="page">Simulator</a><a href="measure/index.html">Measure</a><a href="research/index.html">Research</a></nav>
+  <nav aria-label="Main"><a href="index.html" aria-current="page">Simulator</a><a href="coin/index.html">Coin</a><a href="measure/index.html">Measure</a><a href="research/index.html">Research</a></nav>
 </header>
 <main>
 <noscript><p class="fail">This simulator needs JavaScript. The findings below can still be read.</p></noscript>
@@ -40,7 +40,7 @@
       <div><p class="big" id="machHead">Makes heat</p><p id="machText">A 3 MW boiler takes 47%. The rest is lost.</p></div>
     </div>
     <svg id="pipe2" viewBox="0 0 40 72" aria-hidden="true"></svg>
-    <div class="verdict ok" id="verdict"><p class="big"><strong id="vHead">Makes £229,500 a year</strong></p><p id="vLabel">On a 10 MW slice of Viking (443 MW), after paying the farm and the machine</p><p id="vWarn" hidden>Leaves out compression, storage and transport</p></div>
+    <div class="verdict ok" id="verdict"><p class="big"><strong id="vHead">Makes £229,500 a year</strong></p><p id="vLabel">On a 10 MW slice of Viking (443 MW), after paying the farm and the machine</p><p id="vWarn" hidden>Costs missing: compression, storage and transport</p></div>
   </div>
   <p class="sr" id="say" role="status"></p>
 
@@ -49,12 +49,13 @@
       <p class="note bad" id="placeFail" role="alert" hidden>That farm’s data did not load. Check your connection and try again.</p></div>
     <div class="field"><label for="way">Use the power to</label><select id="way"><option value="heat">Make heat</option><option value="mining">Mine Bitcoin</option><option value="compute">Run AI computing</option><option value="fuel">Make hydrogen</option><option value="battery">Store it in a battery</option></select></div>
     <div class="field"><label for="mw">Machine size</label><div class="slide"><input type="range" id="mw" min="0.5" max="10" step="0.5" value="3"><output id="mwOut" for="mw" aria-live="off">3 MW</output></div><p class="note">Beside a 10 MW slice of the farm.</p></div>
+    <div class="field seg" id="sale" role="radiogroup" aria-labelledby="saleLab"><p class="lab" id="saleLab">Farm keeps its normal sale?</p><div class="track"><label><input type="radio" name="sale" value="yes" checked><span>Yes</span></label><label><input type="radio" name="sale" value="no"><span>No</span></label></div><p class="note" id="saleNote">The rules aren’t settled. Try No.</p></div>
   </div>
   <div class="detail"><p id="vText">It sells £413,300 of heat, pays the farm £140,700 a year and £43,100 for the machine, and uses 47% of the spare power.<span> It pays for itself in about 1.4 years.</span></p><p id="cond">Assumes a buyer for everything it makes. If it all has to be paid back in five years, that leaves about £656,400 for cables, land and permits.</p></div>
 
   <div class="c0">
     <h2 id="whereHead">Heat pays at 8 of 54 British wind farms</h2>
-    <p class="note">Each dot is a real farm. In the green, the machine can pay the farm what the grid does and still make money. <span id="whereBase">It follows your machine, size and prices, on spare power only.</span> <span id="whereWay"></span></p>
+    <p class="note">Each dot is a real farm. In the shaded part, the machine can pay the farm what the grid does and still make money. <span id="whereBase">It follows your machine, size and prices, on spare power only.</span> <span id="whereWay"></span></p>
     <p class="note" id="whereY">The most the boiler can pay, per MWh</p>
     <svg id="where" class="plot" role="img" aria-label="Farms where the machine pays"></svg>
     <p class="note picks" id="picks"></p>
@@ -134,7 +135,7 @@
     <thead><tr><th scope="col">Use</th><th scope="col">British farms, paid in full</th><th scope="col">British farms, power free</th><th scope="col">German solar, power free</th></tr></thead>
     <tbody>
       <tr><th scope="row">Make heat</th><td><b class="yes">8</b> of 54</td><td>40 of 54</td><td class="up">+€19,400</td></tr>
-      <tr><th scope="row">Make hydrogen, before storage and transport</th><td><b class="yes">5</b> of 54</td><td>6 of 54</td><td>−€455,900</td></tr>
+      <tr><th scope="row">Make hydrogen, before storage and transport</th><td><b>5</b> of 54</td><td>6 of 54</td><td>−€455,900</td></tr>
       <tr><th scope="row">Mine Bitcoin</th><td><b class="yes">1</b> of 54</td><td>2 of 54</td><td>−€330,500</td></tr>
       <tr><th scope="row">Store it in a battery</th><td><b class="yes">1</b> of 54</td><td>5 of 54</td><td>−€51,700</td></tr>
       <tr><th scope="row">Run AI computing</th><td><b>0</b> of 54</td><td>0 of 54</td><td>−€17.8 million</td></tr>
@@ -150,63 +151,14 @@
 </section>
 
 <section class="find" id="worth">
-  <h2>The coin could make heat pay at 32 more farms</h2>
+  <h2>Another 32 farms are within reach</h2>
   <div class="claims">
-    <div><h3>8 farms don’t need it</h3><p>Heat pays there already, even after the farm gets everything the grid pays it now.</p></div>
-    <div><h3>32 farms fall short</h3><p>But if the machine pays the farm, the grid operator no longer has to. If it passed that saving on as a price per coin, heat would pay at all 32, and the operator would spend no more than it does today.</p></div>
+    <div><h3>8 farms need no help</h3><p>Heat pays there already, even after the farm gets everything the grid pays it now.</p></div>
+    <div><h3>32 farms fall short</h3><p>But if the machine pays the farm, the grid operator no longer has to. If it passed that saving on, heat would pay at all 32, and the operator would spend no more than it does today.</p></div>
     <div><h3>14 farms can’t be helped this way</h3><p>Too little of their power is switched off. A boiler there loses money even when the power is free.</p></div>
   </div>
-  <form class="try" id="coinTry" aria-label="Try a price for the coins" autocomplete="off">
-    <div class="set">
-      <div class="field"><label for="coinAt">If someone paid for the coins</label><div class="slide"><input type="range" id="coinAt" min="0" max="12" step="0.5" value="0"><output id="coinOut" for="coinAt" aria-live="off">0p</output></div><p class="note" id="coinNote">Per coin. Nobody pays for them today.</p></div>
-      <fieldset class="seg proof">
-        <legend>Who measured the power?</legend>
-        <div class="track">
-          <label><input type="radio" name="proof" value="meter" checked><span>Outside meters</span></label>
-          <label><input type="radio" name="proof" value="file"><span>Only the owner</span></label>
-        </div>
-      </fieldset>
-    </div>
-    <div class="got">
-      <p class="big" id="coinFarms">Heat pays at 8 of 54 farms</p>
-      <p id="coinHere">Viking makes £229,500 a year, without needing the coins.</p>
-      <p class="big" id="payHead">9,471,186 test coins a year</p>
-      <p>No monetary value, not for sale</p>
-      <p class="note" id="payText">One coin for every 1.05 kWh of spare power spent. 1,031 MWh didn’t count, because the rule first needs ten days with nothing spare to compare with.</p>
-    </div>
-    <p class="note same">This uses the farm, machine and size you chose <a href="#place">in the simulator</a>, and changes the answer there too.</p>
-  </form>
-  <div class="tablebox"><table class="rule worth">
-    <caption>What each price per coin would do, 3 MW boiler</caption>
-    <thead><tr><th scope="col">If each coin earned</th><th scope="col">Farms where heat pays</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Nothing, as today</th><td><b class="yes">8</b> of 54</td></tr>
-      <tr><th scope="row">1p</th><td><b class="yes">13</b> of 54</td></tr>
-      <tr><th scope="row">4p</th><td><b class="yes">18</b> of 54</td></tr>
-      <tr><th scope="row">6p</th><td><b class="yes">22</b> of 54</td></tr>
-      <tr><th scope="row">8p</th><td><b class="yes">33</b> of 54</td></tr>
-    </tbody>
-  </table></div>
-  <p class="under">At the middle one of those 32 farms, a coin would have to earn 6.1p. The grid now pays that kind of farm about 8.6p to waste the same power. The coin is the proof such a buyer would need: outside meters saw that the power was spare and that it was really used.</p>
-  <p class="under">Nobody has agreed to pay this. It also depends on the rules letting a machine take over the grid’s payment, which is <a href="#limits">not settled</a>.</p>
-</section>
-
-<section class="find" id="coin">
-  <h2>The coin counts extra spending, not generating</h2>
-  <div class="tablebox flat"><table class="rule">
-    <thead><tr><th scope="col">One kWh of power that is</th><th scope="col">Coins</th><th scope="col">Why</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Spare, and used on top of usual</th><td><b class="yes">0.95</b></td><td>It had no buyer, and it did something useful in the same hour. The other 5% is held back for meter error.</td></tr>
-      <tr><th scope="row">Spare, but you use that much anyway</th><td><b>0</b></td><td>In a British trial, <a href="https://rmetcalfe.net/demand-turnup.html">free power raised use by 31%</a>. The rest would have been used anyway, so it earns nothing.</td></tr>
-      <tr><th scope="row">Spare, and left unused</th><td><b>0</b></td><td>Making power is not enough.</td></tr>
-      <tr><th scope="row">Used, but someone would have bought it</th><td><b>0</b></td><td>The market already paid for it.</td></tr>
-      <tr><th scope="row">Put into a battery</th><td><b>0</b></td><td>It is not spent yet.</td></tr>
-      <tr><th scope="row">Claimed on the owner’s word alone</th><td><b>0</b></td><td>Files are easy to invent. <a href="fake.html">Try it yourself</a>.</td></tr>
-    </tbody>
-  </table></div>
-  <p class="under">Usual is worked out twice: from the same meter’s last ten days without spare power, and from homes that got no offer. Each month counts the smaller answer. A machine that is normally off, like a boiler that only runs on spare power, needs only its own ten days. Britain’s grid operator uses a <a href="https://www.neso.energy/document/346011/download">similar ten-day average</a> to pay people for cutting use.</p>
-  <p class="under">We needed both. On London homes that really were offered cheap hours, ten recent days alone said 6.9% extra, where other homes suggested 3.8%. The rule now says 2.8%. When nothing was offered, it paid for less than 1% of use by mistake. <a href="research/index.html#london">See the test</a>, including the version that failed it.</p>
-  <p class="row" style="margin-top:20px"><a class="btn" href="measure/index.html">Measure your own readings</a></p>
+  <p class="under gap">At the middle one of those 32 farms, a boiler falls £56 short for each MWh it uses. The grid now pays that kind of farm about £80 to waste the same power. Nobody has agreed to pass that on, and it depends on rules that are <a href="#limits">not settled</a>.</p>
+  <p class="under">Whoever paid would want proof that the power was spare and was really used. <a href="coin/index.html">See how the coin would prove it</a>.</p>
 </section>
 
 <section class="find" id="real">
@@ -221,7 +173,7 @@
 <section class="find" id="limits">
   <h2>What could make this wrong</h2>
   <div class="claims">
-    <div><h3>The farm might lose its normal sale</h3><p>We assume the machine replaces only the grid’s payment, and the farm still sells that power as usual. A <a href="https://era.ed.ac.uk/server/api/core/bitstreams/507d00a9-8567-4b11-bd16-158f466775bf/content">2022 study for ClimateXchange</a> sets the same bar, but says the rules for a machine behind the farm’s own meter are not settled. If the farm lost that sale too, heat would pay at none of the 54.</p></div>
+    <div><h3>The farm might lose its normal sale</h3><p>We assume the machine replaces only the grid’s payment, and the farm still sells that power as usual. A <a href="https://era.ed.ac.uk/server/api/core/bitstreams/507d00a9-8567-4b11-bd16-158f466775bf/content">2022 study for ClimateXchange</a> sets the same bar, but says the rules for a machine behind the farm’s own meter are not settled. If the farm lost that sale too, heat would pay at none of the 54. <a href="#sale">Try it in the simulator</a>.</p></div>
     <div><h3>There may be nobody to buy the heat</h3><p>Heat needs a factory or heating network next door, and many wind farms have neither. A customer needing 1 MW all year could get 45% of its heat this way at Viking and 30% at Dorenell, so it needs a second source.</p></div>
     <div><h3>It is one year, checked only by us</h3><p>The data runs from December 2025 to November 2026. Payments and power prices move, and a <a href="https://www.power-technology.com/?p=382178">new line to England</a> due in April 2029 may shrink Scotland’s surplus. Nothing here has been peer reviewed.</p></div>
   </div>
@@ -245,8 +197,6 @@
     </ul></div>
     <div><h3>Our own assumptions</h3><ul>
       <li>Money costs 7% a year, and upkeep is 2% of the machine’s price.<span>Machines last 20 years (heat), 15 (hydrogen, battery), 5 (AI) and 3 (Bitcoin).</span></li>
-      <li>The coin is a test, not a currency.<span>Its <a href="https://sepolia.etherscan.io/tx/0xffcd7ea74efb0226a5ef3dd5b9a9fee5be9e09a0d3b024f68163e9d4ed2d4f22">first public run</a> made 567,581 test coins from power really switched off in Shetland in November 2026. The boiler was a model, and we signed for it ourselves.</span></li>
-      <li>The coin rule can still be fooled.<span>Using less than normal on ordinary days lowers “usual”, and moving a machine onto the meter looks like extra use.</span></li>
     </ul></div>
   </div>
   </details>
@@ -254,6 +204,6 @@
 </main>
 <footer><p>SolarPunk is an independent project. The code is on <a href="https://github.com/Spectating101/solarpunk">GitHub</a>. Found a mistake? <a href="https://github.com/Spectating101/solarpunk/issues">Report it there</a>. This is not financial advice.</p><p>Contains BMRS data © Elexon Limited copyright and database right 2026. Farm details from the Renewable Energy Planning Database and contracts from the Low Carbon Contracts Company, both under the Open Government Licence v3.0. Power prices: Bundesnetzagentur, SMARD.de, CC BY 4.0, through <a href="https://energy-charts.info">energy-charts.info</a>. Home readings: Ausgrid, and Low Carbon London, UK Power Networks, CC BY 4.0.</p></footer>
 <script type="module" src="surplus.js"></script>
-<script>(function(){function f(){if(!window.surplus)document.getElementById('fail').hidden=false}addEventListener('error',f,true);addEventListener('load',function(){setTimeout(f,3000)})})()</script>
+<script>(function(){if(location.hash==='#coin')location.replace('coin/index.html');function f(){if(!window.surplus)document.getElementById('fail').hidden=false}addEventListener('error',f,true);addEventListener('load',function(){setTimeout(f,3000)})})()</script>
 </body>
 </html>

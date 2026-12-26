@@ -20,21 +20,21 @@ export function windSite(raw, id) {
 export const annuity = (years, r = RATE) => r / (1 - (1 + r) ** -years);
 
 /** One year of a machine that uses only the farm's own power: spare power always, other power when it sells for `upTo` euro/MWh or less.
- * `ask` is what the farm charges for spare power, euro/MWh. */
-export function spend(S, { mw, upTo = 0, ask = 0 }) {
-  const n = S.price.length, used = new Float64Array(n), usedFree = new Float64Array(n); let spareUsed = 0, paidUsed = 0, forgone = 0;
+ * `ask` is what the farm charges for spare power, euro/MWh. `sale`: the farm also loses its normal sale of that power, so the machine replaces it at the market price. */
+export function spend(S, { mw, upTo = 0, ask = 0, sale = false }) {
+  const n = S.price.length, used = new Float64Array(n), usedFree = new Float64Array(n); let spareUsed = 0, paidUsed = 0, forgone = 0, lost = 0;
   for (let i = 0; i < n; i++) {
     const a = Math.min(S.free[i], mw), b = upTo > 0 && S.price[i] <= upTo ? Math.min(S.paid[i], mw - a) : 0;
-    usedFree[i] = a * S.step; used[i] = (a + b) * S.step; spareUsed += a * S.step; paidUsed += b * S.step; forgone += b * S.step * S.price[i];
+    usedFree[i] = a * S.step; used[i] = (a + b) * S.step; spareUsed += a * S.step; if (sale) lost += a * S.step * Math.max(0, S.price[i]); paidUsed += b * S.step; forgone += b * S.step * S.price[i];
   }
-  return { used, usedFree, spareUsed, paidUsed, forgone, bought: spareUsed * ask, spareTotal: S.spareTotal, made: S.made };
+  return { used, usedFree, spareUsed, paidUsed, forgone, bought: spareUsed * ask + lost, lost, spareTotal: S.spareTotal, made: S.made };
 }
 
 /** The rival: a battery that fills on the same power and sells it back at the best prices before 8 the next morning, when the grid will take it. */
-export function store(S, { mw, hours = 4, upTo = 0, round = 0.9, ask = 0 }) {
+export function store(S, { mw, hours = 4, upTo = 0, round = 0.9, ask = 0, sale = false }) {
   const N = S.price.length, used = new Float64Array(N), usedFree = new Float64Array(N), out = new Float64Array(N), cap = mw * hours; let spareUsed = 0, paidUsed = 0, forgone = 0, earned = 0, bought = 0;
   for (const { from, to } of S.days) {
-    const cand = []; for (let i = from; i < to; i++) { if (S.free[i] > 0) cand.push([i, S.free[i], ask, true]); if (upTo > 0 && S.price[i] <= upTo && S.paid[i] > 0) cand.push([i, S.paid[i], S.price[i], false]); }
+    const cand = []; for (let i = from; i < to; i++) { if (S.free[i] > 0) cand.push([i, S.free[i], ask + (sale ? Math.max(0, S.price[i]) : 0), true]); if (upTo > 0 && S.price[i] <= upTo && S.paid[i] > 0) cand.push([i, S.paid[i], S.price[i], false]); }
     if (!cand.length) continue; cand.sort((a, b) => a[2] - b[2] || a[0] - b[0]);
     let left = cap, last = from; const take = [], room = new Map();
     for (const [i, p, c, spare] of cand) { if (left <= 1e-9) break; const r = room.get(i) ?? mw * S.step, u = Math.min(p * S.step, r, left); if (u <= 0) continue; room.set(i, r - u); take.push([i, u, c, spare]); left -= u; last = Math.max(last, i); }

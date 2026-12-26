@@ -95,4 +95,5 @@ p, dd { text-wrap: pretty; }
 .top nav a { white-space: pre; } @media (max-width: 480px) { .top nav a span { display: none; } }
 
 @media print{.top,#panel,.notes,footer,.intro,#save{display:none!important}.tool{display:block}section{break-inside:avoid}}
-@media (min-width: 360px) and (max-width: 760px) { .top { flex-wrap: nowrap; } .top .brand { padding: 10px 0; } .top nav { width: auto; gap: 0 clamp(11px, 3.6vw, 22px); } }
+@media (min-width: 355px) and (max-width: 760px) { .top { flex-wrap: nowrap; } .top .brand { padding: 10px 0; } .top { column-gap: 12px; } .top nav { width: auto; flex-wrap: nowrap; gap: 0 clamp(10px, 2.9vw, 22px); } .top nav a { font-size: .9rem; } }
+@media (min-width: 355px) and (max-width: 384px) { .top { column-gap: 8px; } .top .brand { font-size: 1rem; } .top nav { gap: 0 8px; } .top nav a { font-size: .84rem; } }

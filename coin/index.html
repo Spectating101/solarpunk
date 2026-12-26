@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The coin: turning spare power into money | SolarPunk</title>
+<meta name="description" content="A test coin that can only be made by really using power nobody else could. Try a price and see at which British wind farms it would make heat pay.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231b2430'/%3E%3Cpath d='M3 12V9h2v3zM7 12V4h2v8zM11 12V7h2v5z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://spectating101.github.io/solarpunk/coin/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://spectating101.github.io/solarpunk/coin/">
+<meta property="og:title" content="The coin: turning spare power into money">
+<meta property="og:description" content="A test coin that can only be made by really using power nobody else could.">
+<meta property="og:image" content="https://spectating101.github.io/solarpunk/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../sim.css"><link rel="stylesheet" href="../surplus.css"><link rel="stylesheet" href="coin.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="../index.html">SolarPunk</a>
+  <nav aria-label="Main"><a href="../index.html">Simulator</a><a href="index.html" aria-current="page">Coin</a><a href="../measure/index.html">Measure</a><a href="../research/index.html">Research</a></nav>
+</header>
+<main>
+<section class="intro">
+  <h1>The idea: spend power you can’t store, and turn it into money</h1>
+  <p>A SolarPunk coin can only be made by really using power nobody else could. For now it is a test: it has no monetary value and is not for sale.</p>
+</section>
+
+<form class="cointool" id="tool" aria-label="Try a price for the coins" autocomplete="off">
+  <div class="say">
+    <p class="big" id="farms">Heat pays at 8 of 54 British wind farms</p>
+    <p id="gap">Nobody pays for the coins today. At another 32 farms, a coin would have to earn less than the grid now pays to waste the power.</p>
+  </div>
+  <div class="set">
+    <div class="field"><label for="price">If each coin earned</label><div class="slide"><input type="range" id="price" min="0" max="12" step="0.5" value="0"><output id="priceOut" for="price" aria-live="off">0p</output></div></div>
+    <div class="seg" role="radiogroup" aria-labelledby="proofLab"><p class="lab" id="proofLab">Who measured the power?</p><div class="track"><label><input type="radio" name="proof" value="meter" checked><span>Outside meters</span></label><label><input type="radio" name="proof" value="file"><span>Only the owner</span></label></div></div>
+    <div class="field"><label for="farm">Look at one farm</label><select id="farm"></select></div>
+    <div class="one"><p class="big" id="oneHead"></p><p id="oneText"></p><p id="oneCoins"></p></div>
+  </div>
+  <div class="plotbox">
+    <p class="note" id="yNote">What the grid pays now to waste the power, in pence for each coin</p>
+    <svg id="map" class="plot" role="img" aria-label="What each farm needs per coin, against what the grid pays now"></svg>
+    <p class="key"><span><i class="k ok"></i>Heat pays at this price</span><span><i class="k no"></i>Not yet</span></p>
+  </div>
+  <p class="note foot">A 3 MW boiler beside a 10 MW slice of each farm, with the farm paid what the grid pays it now and keeping its normal sale.</p>
+</form>
+
+<section class="find" id="earns">
+  <h2>What earns a coin</h2>
+  <div class="tablebox flat"><table class="rule">
+    <thead><tr><th scope="col">One kWh of power that is</th><th scope="col">Coins</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Spare, and used on top of usual</th><td><b class="yes">0.95</b></td><td>It had no buyer, and it did something useful in the same hour. The other 5% is held back for meter error.</td></tr>
+      <tr><th scope="row">Spare, but you use that much anyway</th><td><b>0</b></td><td>In a British trial, <a href="https://rmetcalfe.net/demand-turnup.html">free power raised use by 31%</a>. The rest would have been used anyway, so it earns nothing.</td></tr>
+      <tr><th scope="row">Spare, and left unused</th><td><b>0</b></td><td>Making power is not enough.</td></tr>
+      <tr><th scope="row">Used, but someone would have bought it</th><td><b>0</b></td><td>The market already paid for it.</td></tr>
+      <tr><th scope="row">Put into a battery</th><td><b>0</b></td><td>It is not spent yet.</td></tr>
+      <tr><th scope="row">Claimed on the owner’s word alone</th><td><b>0</b></td><td>Files are easy to invent. <a href="../fake.html">Try it yourself</a>.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="under">Usual is worked out twice: from the same meter’s last ten days without spare power, and from homes that got no offer. Each month counts the smaller answer. A machine that is normally off, like a boiler that only runs on spare power, needs only its own ten days. Britain’s grid operator uses a <a href="https://www.neso.energy/document/346011/download">similar ten-day average</a> to pay people for cutting use.</p>
+  <p class="under">We needed both. On London homes that really were offered cheap hours, ten recent days alone said 6.9% extra, where other homes suggested 3.8%. The rule now says 2.8%. When nothing was offered, it paid for less than 1% of use by mistake. <a href="../research/index.html#london">See the test</a>, including the version that failed it.</p>
+  <p class="row" style="margin-top:20px"><a class="btn" href="../measure/index.html">Measure your own readings</a></p>
+</section>
+
+<section class="find" id="pays">
+  <h2>Who might pay for it</h2>
+  <div class="claims">
+    <div><h3>The grid already pays more</h3><p>At the middle one of those 32 farms, a coin would have to earn 6.1p. The grid now pays that kind of farm about 8.6p to waste the same power.</p></div>
+    <div><h3>It would need this proof</h3><p>A grid operator that paid would have to know the power was spare and was really used. The coin records both, from outside meters.</p></div>
+    <div><h3>Nobody has agreed to</h3><p>It also depends on the rules letting a machine take over the grid’s payment, which is <a href="../index.html#limits">not settled</a>.</p></div>
+  </div>
+  <div class="tablebox"><table class="rule worth">
+    <caption>What each price per coin would do, 3 MW boiler</caption>
+    <thead><tr><th scope="col">If each coin earned</th><th scope="col">Farms where heat pays</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Nothing, as today</th><td><b class="yes">8</b> of 54</td></tr>
+      <tr><th scope="row">1p</th><td><b class="yes">13</b> of 54</td></tr>
+      <tr><th scope="row">4p</th><td><b class="yes">18</b> of 54</td></tr>
+      <tr><th scope="row">6p</th><td><b class="yes">22</b> of 54</td></tr>
+      <tr><th scope="row">8p</th><td><b class="yes">33</b> of 54</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="find" id="today">
+  <h2>Where it stands</h2>
+  <div class="claims">
+    <div><h3>It has run once in public</h3><p>The <a href="https://sepolia.etherscan.io/tx/0xffcd7ea74efb0226a5ef3dd5b9a9fee5be9e09a0d3b024f68163e9d4ed2d4f22">first public run</a> made 567,581 test coins from power really switched off in Shetland in November 2026. The boiler was a model, and we signed for it ourselves.</p></div>
+    <div><h3>It can still be fooled</h3><p>Using less than normal on ordinary days lowers “usual”, and moving a machine onto the meter looks like extra use.</p></div>
+    <div><h3>It is not a currency</h3><p>The coins exist only on test networks. They have no monetary value and are not for sale.</p></div>
+  </div>
+</section>
+</main>
+<footer><p>SolarPunk is an independent project. The code is on <a href="https://github.com/Spectating101/solarpunk">GitHub</a>. This is not financial advice.</p><p>Contains BMRS data © Elexon Limited copyright and database right 2026. Contains data from the Renewable Energy Planning Database and the Low Carbon Contracts Company, under the Open Government Licence v3.0.</p></footer>
+<script type="module" src="coin.js"></script>
+</body>
+</html>

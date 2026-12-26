@@ -141,4 +141,5 @@ figcaption { max-width: 56ch; }
 
 .bar nav a { white-space: pre; } @media (max-width: 480px) { .bar nav a span { display: none; } }
 main > section > p { max-width: 75ch; } footer p { max-width: 58ch; }
-@media (min-width: 360px) and (max-width: 760px) { .bar { flex-wrap: nowrap; } .bar .brand { padding: 10px 0; } .bar nav { width: auto; gap: 0 clamp(11px, 3.6vw, 22px); } }
+@media (min-width: 355px) and (max-width: 760px) { .bar { flex-wrap: nowrap; } .bar .brand { padding: 10px 0; } .bar { column-gap: 12px; } .bar nav { width: auto; flex-wrap: nowrap; gap: 0 clamp(10px, 2.9vw, 22px); } .bar nav a { font-size: .9rem; } }
+@media (min-width: 355px) and (max-width: 384px) { .bar { column-gap: 8px; } .bar .brand { font-size: 1rem; } .bar nav { gap: 0 8px; } .bar nav a { font-size: .84rem; } }
