@@ -55,9 +55,9 @@ function draw() {
 let one = null, two = null; // { text, name, sample }
 function run() {
   $('source').textContent = one?.name ?? ''; $('source2').textContent = two?.name ?? 'None yet'; $('error').textContent = '';
-  if (!one) { m = null; $('out').hidden = true; $('error').textContent = 'Now add the homes that were offered power.'; return; }
+  if (!one) { m = null; $('out').hidden = true; $('error').textContent = 'Now add the homes that were offered power.'; window.measuredFrom = { m, one, two }; dispatchEvent(new CustomEvent('measured', { detail: window.measuredFrom })); return; }
   try { m = measureFile(one.text, { others: two?.text ?? null }); $('out').hidden = false; draw(); } catch (e) { m = null; $('out').hidden = true; $('error').textContent = e.message; }
-  window.measured = m;
+  window.measured = m; window.measuredFrom = { m, one, two }; dispatchEvent(new CustomEvent('measured', { detail: window.measuredFrom }));
 }
 async function load(file, second) { if (!file) return; const mine = ++turn; $('file').value = $('file2').value = ''; if (file.size > 25e6) { m = null; $('out').hidden = true; $(second ? 'source2' : 'source').textContent = file.name; $('error').textContent = 'Files over 25 MB can freeze the browser. Use the command-line tool in Policy Lab.'; return; } const text = await file.text(); if (mine !== turn) return; const next = { text, name: file.name }; if (second) { two = next; if (one?.sample) one = null; } else { one = next; if (two?.sample) two = null; } run(); }
 async function example() { const mine = ++turn; try { const [a, b] = await Promise.all(['offered.csv', 'comparison.csv'].map(async f => { const r = await fetch(new URL(f, import.meta.url)); if (!r.ok) throw new Error(); return r.text(); })); if (mine === turn) { one = { text: a, name: '24 made-up homes', sample: true }; two = { text: b, name: '48 made-up homes', sample: true }; run(); } } catch { if (mine === turn) { $('out').hidden = true; $('error').textContent = 'The example did not load. Check your connection, or choose your own file.'; } } }

@@ -32,7 +32,14 @@ input::file-selector-button { font: inherit; font-weight: 650; min-height: 44px;
 #strip { display: block; width: 100%; height: auto; } #strip text { font: 13px Archivo, Arial, sans-serif; fill: var(--soft); } #strip .me { font-weight: 700; font-size: 14px; fill: var(--battery); }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } th, td { padding: 10px 12px 10px 0; text-align: right; border-bottom: 1px solid var(--rule); } th:first-child, td:first-child { text-align: left; } thead th { border-bottom: 2px solid var(--ink); vertical-align: bottom; }
 .pay { background: var(--dark); color: #fff; border-radius: 10px; padding: 20px 22px; } .pay p { margin: 0; } .pay .big { margin-bottom: 6px; } .pay .small { color: #c9d2dc; margin-top: 10px; }
+.more { margin-top: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 32px 48px; } .more h2 { font-size: 1.25rem; margin-bottom: 10px; } .tool:has(#out[hidden]) + .more { display: none; }
 .notes { margin-top: 56px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 28px 48px; } .notes h2 { font-size: 1.25rem; margin-bottom: 10px; } .notes pre { background: var(--wash); padding: 12px 14px; border-radius: 8px; overflow-x: auto; font-size: .85rem; line-height: 1.5; }
+.verdict { font-size: 1.3rem; font-weight: 700; margin: 0 0 10px; font-variant-numeric: tabular-nums; } .out .try { background: var(--wash); border-radius: 10px; padding: 18px 20px; margin-top: 16px; } .try h3 { font-size: 1.02rem; margin: 0 0 6px; } #split > .small { margin-top: 0; }
+.plant { display: grid; grid-template-columns: auto minmax(0, 1fr) 4ch; gap: 14px; align-items: center; font-weight: 650; min-height: 44px; margin: 8px 0; } .plant input { width: 100%; min-height: 44px; accent-color: var(--battery); } .plant output { text-align: right; font-variant-numeric: tabular-nums; }
+.bar { position: relative; height: 34px; margin-bottom: 26px; } .bar i { position: absolute; display: block; top: 0; height: 34px; } .gone { left: 0; width: var(--at); background: #7f8c99; border-radius: 6px 0 0 6px; } .fresh { left: var(--at); right: 0; background: var(--good); border-radius: 0 6px 6px 0; }
+.bar .reach { top: 41px; height: 9px; left: var(--low); width: max(2px, var(--wide)); border: 2px solid var(--ink); border-top: 0; } .bar .truth { left: calc(var(--truth) - 2px); width: 4px; top: -7px; height: 48px; background: var(--ink); outline: 2px solid #fff; }
+.ends { display: flex; justify-content: space-between; gap: 16px; font-size: .92rem; font-weight: 650; } .ends span:first-child { color: #51606f; } .ends span:last-child { color: var(--good); } .range { margin-top: 6px; } .try .key { display: flex; align-items: center; gap: 8px; margin: 10px 0 16px; } .key i { width: 4px; height: 18px; background: var(--ink); }
+@media (max-width: 480px) { .plant { grid-template-columns: 1fr 4ch; } .plant span { grid-column: 1 / -1; } }
 @media (max-width: 800px) { .tool { grid-template-columns: minmax(0, 1fr); } .big { font-size: 1.75rem; } }
 @media (max-width: 480px) { th, td { padding-right: 8px; font-size: .92rem; } }
 </style>
@@ -41,7 +48,7 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
 <header class="top"><a class="brand" href="../index.html">SolarPunk</a></header>
 <main class="wrap">
 <h1>Did free or cheap power make people use more?</h1>
-<p class="intro">Some of what people use in a free or cheap hour is extra. Some they would have used anyway. This compares homes in a scheme with similar homes outside it to tell the two apart. It runs in this browser and nothing is uploaded.</p>
+<p class="intro">Some of what people use in a free or cheap hour is extra. Some they would have used anyway, and some is only moved from other hours. This compares homes in a scheme with similar homes outside it to tell them apart. It runs in this browser and nothing is uploaded.</p>
 <noscript><p style="color:var(--bad)">This tool needs JavaScript to run.</p></noscript>
 <div class="tool">
   <div class="panel" id="panel">
@@ -53,11 +60,23 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
   </div>
   <div class="out" id="out">
     <section aria-live="polite"><p class="big" id="head">Working it out…</p><p class="says" id="says"></p><p class="small" id="care"></p><p class="small" id="covers"></p></section>
+    <section id="split"><h2>Was it new, or just moved?</h2>
+      <p class="small">Running the washing machine at noon instead of 7pm is extra at noon, but not new.</p>
+      <div id="yours" hidden aria-live="polite"><p class="verdict"></p><div class="bar" role="img" aria-label=""><i class="gone"></i><i class="fresh"></i><i class="reach"></i></div><div class="ends" aria-hidden="true"><span>Moved from nearby hours</span><span>New</span></div><p class="small range"></p></div>
+      <p class="small" id="why" aria-live="polite"></p>
+      <div class="try"><h3>Try it on homes where the answer is known</h3>
+        <p class="small">500 made-up homes, as noisy as real ones, used more when power was free. You choose how much of that was moved. With fewer homes the range gets wider.</p>
+        <label class="plant" for="planted"><span>Really moved</span><input type="range" id="planted" min="0" max="100" step="5" value="50"><output id="plantedOut" for="planted">50%</output></label>
+        <div id="tryOut" hidden><p class="small">The tool only sees the meter readings. It says:</p><p class="verdict"></p><div class="bar known" role="img" aria-label=""><i class="gone"></i><i class="fresh"></i><i class="reach"></i><i class="truth"></i></div><div class="ends" aria-hidden="true"><span>Moved from nearby hours</span><span>New</span></div><p class="small range"></p><p class="small key"><i></i>What we really moved</p></div>
+        <button type="button" class="btn alt" id="other" disabled>Draw other homes</button>
+      </div></section>
+    <div class="row"><button type="button" class="btn" id="save" disabled>Print or save as PDF</button></div>
+  </div>
+</div>
+<div class="more">
     <section id="chance"><h2>Is it more than chance?</h2><svg id="strip" viewBox="0 0 640 132" role="img" aria-label=""></svg><p class="small" id="chanceNote"></p></section>
     <section id="two"><h2>Two ways to say what is usual</h2><table><thead><tr><th scope="col">Compared with</th><th scope="col">Extra, kWh</th></tr></thead><tbody id="ways"></tbody></table><p class="small" id="twoNote" style="margin-top:10px"></p></section>
     <section><h2>Month by month</h2><table><thead><tr><th scope="col">Month</th><th scope="col">Hours offered</th><th scope="col">Used, kWh</th><th scope="col">Usual, kWh</th><th scope="col">Extra, kWh</th></tr></thead><tbody id="months"></tbody></table><p class="small" id="left" style="margin-top:10px"></p></section>
-    <div class="row"><button type="button" class="btn" id="save" disabled>Print or save as PDF</button></div>
-  </div>
 </div>
 <div class="notes">
   <section><h2>What the file needs</h2>
@@ -71,6 +90,11 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
   <p>It works out usual in two ways. One is the same homes’ average at that hour over the last ten days with no offer. The other is what the homes with no offer used in that same hour, scaled by how the two groups compared before the offers.</p>
   <p>Extra and shortfall are added up over each month. Each month counts the smaller of the two answers.</p>
   <p>To test for chance, it redraws the homes on both sides 200 times. If the answer isn’t above zero in at least 97.5% of them, it says so.</p></section>
+  <section><h2>New or moved</h2>
+  <p>It adds up what is missing from ordinary hours within a day of each offer, against homes that got none, and compares that with the extra. It needs 100 homes on each side and days without an offer.</p>
+  <p>We tested it on 1,510 London homes kept aside, with a known part of the rise moved. With 250 or 500 homes the real answer was inside the range in 92% of 480 tries, and it never gave the opposite verdict.</p>
+  <p><strong>Its blind spot:</strong> use moved from two or three days away counts as new.</p>
+  <p>On 793 real London homes, use rose 9.6% in cheap hours that had no high price nearby. About 13% of that was moved, with a range of 0 to 39%. Across every cheap hour it was 36%, range 12 to 64%, and people also used less in high-price hours, which this doesn’t count. <a href="https://github.com/Spectating101/solarpunk/tree/main/studies/moved">Method, code and results</a>.</p></section>
   <section><h2>How far to trust it</h2>
   <p>We tested it on London homes it had never seen. Groups of 50 that were offered nothing never came out clear in 100 tries, and it counted 0.7% of their use as extra by mistake.</p>
   <p>It is cautious, so it misses small rises. It found a planted 10% rise in 82 of 100 groups of 50, and a 5% rise in 23. With 300 homes it found 5% in 30 of 40.</p>
@@ -79,6 +103,7 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
 </div>
 </main>
 <footer><div class="wrap">Research software from <a href="../index.html">SolarPunk</a>, an open project on using power that would be wasted. The code is free to use. Test data: Low Carbon London, UK Power Networks, CC BY 4.0.</div></footer>
+<script type="module" src="split-page.js"></script>
 <script type="module" src="../measure/page.js"></script>
 </body>
 </html>
