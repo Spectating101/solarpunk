@@ -38,14 +38,14 @@
 
 /* The simulator: the answer stays on screen, the four main choices sit under it. */
 .app { overflow: clip; grid-template-columns: minmax(0, 1fr) 276px 300px; }
-.flow { grid-column: 1 / -1; min-height: 84px; position: sticky; top: 49px; z-index: 4; display: grid; grid-template-columns: minmax(0, 1.5fr) 40px minmax(0, 1fr) minmax(0, .9fr); align-items: stretch; background: #fff; border-bottom: 1px solid var(--line); box-shadow: 0 6px 10px -8px rgb(23 32 43 / .28); }
+.flow { grid-column: 1 / -1; min-height: 84px; position: sticky; top: 49px; z-index: 4; display: grid; grid-template-columns: minmax(0, 1.25fr) 40px minmax(0, 1fr); align-items: stretch; background: #fff; border-bottom: 1px solid var(--line); box-shadow: 0 6px 10px -8px rgb(23 32 43 / .28); }
 .from { display: grid; grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1.12fr); align-items: center; gap: 12px; padding-left: 16px; }
 .flow svg { display: block; width: 64px; height: 72px; overflow: hidden; } #pipe, #pipe2 { align-self: end; } #pipe2 { width: 40px; }
-.flow .pay::before { content: none; } .flow .pay .big { align-self: auto; } .picks span { white-space: nowrap; }
-.flow p { font-size: .88rem; line-height: 1.35; color: var(--soft); } .flow .big { font-size: 1.12rem; line-height: 1.25; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; } .flow .verdict .big { font-size: 1.35rem; }
-.flow .verdict, .flow .pay { display: flex; flex-direction: column; justify-content: center; align-self: stretch; padding: 9px 14px; border: 0; } .flow .verdict { margin-left: 10px; } .flow .pay { border-left: 1px solid #fff; } .flow .pay:not(.ok) { background: var(--panel); }
+.picks span { white-space: nowrap; }
+.flow p { font-size: .88rem; line-height: 1.35; color: var(--soft); } .flow .big { font-size: 1.12rem; line-height: 1.25; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; } .flow .verdict .big { font-size: 1.6rem; line-height: 1.2; }
+.flow .verdict { display: flex; flex-direction: column; justify-content: center; align-self: stretch; padding: 9px 16px; border: 0; margin-left: 10px; } .flow #vWarn { color: var(--ink); font-weight: 650; }
 .flow .ok p + p { color: #3d5a49; } .flow .no p + p { color: #7a3b36; } .flow .ok strong { color: var(--good); } .flow .no strong { color: var(--bad); }
-.main4 { grid-column: 1 / -1; display: grid; grid-template-columns: 1.1fr 1fr 1fr 1.1fr; gap: 12px 28px; padding: 12px 16px 10px; background: var(--panel); border-bottom: 1px solid var(--line); align-items: start; } .main4 label { margin-bottom: 4px; } .main4 .slide input { height: 40px; } .main4 .note { margin-top: -5px; }
+.main4 { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1.1fr; gap: 12px 28px; padding: 12px 16px 10px; background: var(--panel); border-bottom: 1px solid var(--line); align-items: start; } .main4 label { margin-bottom: 4px; } .main4 .slide input { height: 40px; } .main4 .note { margin-top: -5px; }
 .detail { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 28px; padding: 10px 16px; border-bottom: 1px solid var(--line); font-size: .93rem; line-height: 1.42; } .detail p { max-width: 75ch; }
 .app .c0 { padding: 16px 20px 4px; } .app .c0 .note { max-width: 70ch; }
 .rail { padding: 16px; background: var(--panel); border-left: 1px solid var(--line); display: grid; gap: 16px; align-content: start; } .rail .seg .note { margin-top: 6px; }
@@ -57,13 +57,13 @@
   .app { grid-template-columns: minmax(0, 1fr) 276px; }
   .c0 { grid-column: 1; grid-row: 4; } .rail { grid-column: 2; grid-row: 4 / 6; } .app .results { grid-column: 1; grid-row: 5; border: 0; border-top: 1px solid var(--line); background: #fff; padding: 14px 20px; }
   .lower { grid-column: 1 / -1; }
-  .flow { grid-template-columns: minmax(0, 1.5fr) 40px minmax(0, 1.14fr) minmax(0, .8fr); } .from { gap: 8px; grid-template-columns: minmax(0, 1.02fr) 56px minmax(0, 1.1fr); } #pipe { width: 56px; } .flow .big { font-size: 1rem; letter-spacing: -.01em; } .flow .verdict .big { font-size: 1.16rem; }
+  .flow { grid-template-columns: minmax(0, 1.25fr) 40px minmax(0, 1.05fr); } .from { gap: 8px; grid-template-columns: minmax(0, 1.02fr) 56px minmax(0, 1.1fr); } #pipe { width: 56px; } .flow .big { font-size: 1rem; letter-spacing: -.01em; } .flow .verdict .big { font-size: 1.45rem; }
 }
 .lower { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; } .lower .c1, .lower .c2 { grid-column: auto; }
 @media (max-width: 760px) {
-  .flow, .lower { display: contents; } .from { order: 0; padding: 8px 16px; grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1.1fr); border-top: 1px solid var(--line); } .flow svg { height: 60px; width: 56px; } #pipe2, .flow .pay { display: none; }
-  .flow .verdict { order: 1; position: sticky; top: 0; margin: 0; padding: 8px 16px; box-shadow: 0 6px 10px -8px rgb(23 32 43 / .28); } .flow .verdict .big { font-size: 1.12rem; }
-  .main4 { order: 2; grid-template-columns: minmax(0, 1fr); gap: 10px; } .detail { order: 3; grid-template-columns: minmax(0, 1fr); gap: 8px; } .app .c0 { order: 4; padding: 16px 16px 6px; } .rail { order: 5; border: 0; border-top: 1px solid var(--line); } .app .results { order: 6; padding: 16px; } .c1, .c2 { border-left: 0; padding: 16px; } .c1 { order: 7; } .c2 { order: 8; }
+  .flow, .lower { display: contents; } .from { order: 0; padding: 8px 16px; grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1.1fr); border-top: 1px solid var(--line); } .flow svg { height: 60px; width: 56px; } #pipe2 { display: none; }
+  .flow .verdict { order: 1; position: sticky; top: 0; margin: 0; padding: 8px 16px; box-shadow: 0 6px 10px -8px rgb(23 32 43 / .28); } .flow .verdict .big { font-size: 1.25rem; } .flow .verdict p { font-size: .84rem; }
+  .main4 { order: 2; grid-template-columns: minmax(0, 1fr); gap: 6px; padding-block: 10px; } .main4 .field { display: grid; grid-template-columns: 7.6rem minmax(0, 1fr); align-items: center; } .main4 label { margin: 0; } .main4 .note { display: none; } .main4 #placeFail:not([hidden]) { display: block; grid-column: 1 / -1; margin-top: 4px; } .app .c0 { order: 3; padding: 14px 16px 6px; } .detail { order: 4; grid-template-columns: minmax(0, 1fr); gap: 8px; border-top: 1px solid var(--line); border-bottom: 0; padding-block: 14px; } .rail { order: 5; border: 0; border-top: 1px solid var(--line); } .app .results { order: 6; padding: 16px; } .c1, .c2 { border-left: 0; padding: 16px; } .c1 { order: 7; } .c2 { order: 8; }
   #months { height: 168px; } #day { height: 190px; } .app :is(input, select, button, summary) { scroll-margin-top: 96px; } .main4 .slide input { height: 44px; }
 }
 #limits .claims + details { margin-top: 32px; } #limits .all { margin-top: 20px; } .all54 summary { min-height: 44px; }
@@ -71,3 +71,8 @@
 .prices summary::before { content: ""; flex: none; width: 7px; height: 7px; margin: 0 10px 0 3px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); } .prices[open] > summary::before { transform: rotate(45deg) translate(-2px, -2px); }
 @media (min-width: 761px) and (max-width: 1120px) { #limits .all > div:first-child { grid-row: 1 / 3; } #limits .all { grid-template-rows: auto 1fr; } }
 @media (min-width: 761px) and (max-width: 900px) { .flow { min-height: 104px; } }
+/* Trying a price for the coins, in the section that explains them. */
+.try { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); margin: 24px 0 8px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; } .try .set { display: grid; gap: 16px; align-content: start; padding: 16px; background: var(--panel); } .try .got { padding: 16px 20px; } .try .got > p { color: var(--soft); font-size: .95rem; } .try .got .big { font-size: 1.25rem; line-height: 1.3; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; } .try #payHead { font-size: 1.05rem; margin-top: 14px; } .try .got .note { margin-top: 6px; font-size: .87rem; } .try .same { grid-column: 1 / -1; padding: 10px 16px; border-top: 1px solid var(--line); } .try .slide input { height: 40px; } .try .slide + .note { margin-top: 4px; }
+@media (max-width: 760px) { .try { grid-template-columns: minmax(0, 1fr); } .try .slide input { height: 44px; } .try .got { padding: 16px; } }
+@media (max-width: 760px) { #whereBase { display: none; } }
+@media (max-width: 350px) { .main4 .field { grid-template-columns: minmax(0, 1fr); } }

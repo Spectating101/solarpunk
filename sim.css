@@ -141,3 +141,4 @@ figcaption { max-width: 56ch; }
 
 .bar nav a { white-space: pre; } @media (max-width: 480px) { .bar nav a span { display: none; } }
 main > section > p { max-width: 75ch; } footer p { max-width: 58ch; }
+@media (min-width: 360px) and (max-width: 760px) { .bar { flex-wrap: nowrap; } .bar .brand { padding: 10px 0; } .bar nav { width: auto; gap: 0 clamp(11px, 3.6vw, 22px); } }

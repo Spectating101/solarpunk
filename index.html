@@ -40,8 +40,7 @@
       <div><p class="big" id="machHead">Makes heat</p><p id="machText">A 3 MW boiler takes 47%. The rest is lost.</p></div>
     </div>
     <svg id="pipe2" viewBox="0 0 40 72" aria-hidden="true"></svg>
-    <div class="verdict ok" id="verdict"><p class="big"><strong id="vHead">Makes £229,500 a year</strong><span id="payMini">9.47m test coins</span></p><p id="vLabel">After paying the farm and the machine</p></div>
-    <div class="pay ok" id="pay"><p class="big"><strong id="payHead">9,471,186 test coins</strong></p><p>No monetary value, not for sale</p></div>
+    <div class="verdict ok" id="verdict"><p class="big"><strong id="vHead">Makes £229,500 a year</strong></p><p id="vLabel">On a 10 MW slice of Viking (443 MW), after paying the farm and the machine</p><p id="vWarn" hidden>Leaves out compression, storage and transport</p></div>
   </div>
   <p class="sr" id="say" role="status"></p>
 
@@ -49,14 +48,13 @@
     <div class="field"><label for="place">Which farm?</label><select id="place"><option value="viking">Viking</option></select>
       <p class="note bad" id="placeFail" role="alert" hidden>That farm’s data did not load. Check your connection and try again.</p></div>
     <div class="field"><label for="way">Use the power to</label><select id="way"><option value="heat">Make heat</option><option value="mining">Mine Bitcoin</option><option value="compute">Run AI computing</option><option value="fuel">Make hydrogen</option><option value="battery">Store it in a battery</option></select></div>
-    <div class="field"><label for="mw">Machine size</label><div class="slide"><input type="range" id="mw" min="0.5" max="10" step="0.5" value="3"><output id="mwOut" for="mw" aria-live="off">3 MW</output></div><p class="note">Beside a 10 MW share of the farm.</p></div>
-    <div class="field"><label for="coinAt">If someone paid for the coins</label><div class="slide"><input type="range" id="coinAt" min="0" max="12" step="0.5" value="0"><output id="coinOut" for="coinAt" aria-live="off">0p</output></div><p class="note" id="coinNote">Per coin. Nobody pays for them today.</p></div>
+    <div class="field"><label for="mw">Machine size</label><div class="slide"><input type="range" id="mw" min="0.5" max="10" step="0.5" value="3"><output id="mwOut" for="mw" aria-live="off">3 MW</output></div><p class="note">Beside a 10 MW slice of the farm.</p></div>
   </div>
   <div class="detail"><p id="vText">It sells £413,300 of heat, pays the farm £140,700 a year and £43,100 for the machine, and uses 47% of the spare power.<span> It pays for itself in about 1.4 years.</span></p><p id="cond">Assumes a buyer for everything it makes. If it all has to be paid back in five years, that leaves about £656,400 for cables, land and permits.</p></div>
 
   <div class="c0">
     <h2 id="whereHead">Heat pays at 8 of 54 British wind farms</h2>
-    <p class="note">Each dot is a real farm. In the green, the machine can pay the farm what the grid does and still make money. <span id="whereWay">It follows your machine, size and prices, on spare power only.</span></p>
+    <p class="note">Each dot is a real farm. In the green, the machine can pay the farm what the grid does and still make money. <span id="whereBase">It follows your machine, size and prices, on spare power only.</span> <span id="whereWay"></span></p>
     <p class="note" id="whereY">The most the boiler can pay, per MWh</p>
     <svg id="where" class="plot" role="img" aria-label="Farms where the machine pays"></svg>
     <p class="note picks" id="picks"></p>
@@ -80,14 +78,6 @@
         <label><input type="radio" name="owned" value="no" checked><span>Buy it</span></label>
         <label><input type="radio" name="owned" value="yes"><span>Already own it</span></label>
       </div>
-    </fieldset>
-    <fieldset class="seg proof">
-      <legend>For the coins: who measured it?</legend>
-      <div class="track">
-        <label><input type="radio" name="proof" value="meter" checked><span>Outside meters</span></label>
-        <label><input type="radio" name="proof" value="file"><span>Only the owner</span></label>
-      </div>
-      <p class="note" id="payText">One coin for every 1.05 kWh of spare power spent. 1,031 MWh didn’t count, because the rule first needs ten days with nothing spare to compare with.</p>
     </fieldset>
     <div class="field"><label for="upTo">Run when power sells for up to</label><div class="slide"><input type="range" id="upTo" min="0" max="80" step="5" value="0"><output id="upOut" for="upTo" aria-live="off">£0</output></div><p class="note" id="upNote">Per MWh. At £0 it runs only on spare power.</p></div>
     <details class="prices"><summary>Change the prices</summary>
@@ -144,12 +134,13 @@
     <thead><tr><th scope="col">Use</th><th scope="col">British farms, paid in full</th><th scope="col">British farms, power free</th><th scope="col">German solar, power free</th></tr></thead>
     <tbody>
       <tr><th scope="row">Make heat</th><td><b class="yes">8</b> of 54</td><td>40 of 54</td><td class="up">+€19,400</td></tr>
-      <tr><th scope="row">Make hydrogen</th><td><b class="yes">5</b> of 54</td><td>6 of 54</td><td>−€455,900</td></tr>
+      <tr><th scope="row">Make hydrogen, before storage and transport</th><td><b class="yes">5</b> of 54</td><td>6 of 54</td><td>−€455,900</td></tr>
       <tr><th scope="row">Mine Bitcoin</th><td><b class="yes">1</b> of 54</td><td>2 of 54</td><td>−€330,500</td></tr>
       <tr><th scope="row">Store it in a battery</th><td><b class="yes">1</b> of 54</td><td>5 of 54</td><td>−€51,700</td></tr>
       <tr><th scope="row">Run AI computing</th><td><b>0</b> of 54</td><td>0 of 54</td><td>−€17.8 million</td></tr>
     </tbody>
   </table></div>
+  <p class="under"><b>Hydrogen looks better here than it is.</b> We count the plant that makes it, but not compressing, storing or moving it. If the plant cost twice as much, it would pay at 1 farm instead of 5. If the hydrogen also sold for a third less, it would pay at none.</p>
   <details class="prices all54"><summary>See all 54 farms as a table</summary>
     <p class="note">This follows the machine, size and prices you set in the simulator.</p>
     <div class="tablebox flat scroll" tabindex="0" role="region" aria-label="All 54 farms"><table class="rule farms"><thead><tr><th scope="col">Farm</th><th scope="col">Opened</th><th scope="col">Switched off</th><th scope="col">Farm needs per MWh</th><th scope="col">Machine can pay</th><th scope="col">Left over a year</th></tr></thead><tbody id="rows"></tbody></table></div>
@@ -165,8 +156,28 @@
     <div><h3>32 farms fall short</h3><p>But if the machine pays the farm, the grid operator no longer has to. If it passed that saving on as a price per coin, heat would pay at all 32, and the operator would spend no more than it does today.</p></div>
     <div><h3>14 farms can’t be helped this way</h3><p>Too little of their power is switched off. A boiler there loses money even when the power is free.</p></div>
   </div>
+  <form class="try" id="coinTry" aria-label="Try a price for the coins" autocomplete="off">
+    <div class="set">
+      <div class="field"><label for="coinAt">If someone paid for the coins</label><div class="slide"><input type="range" id="coinAt" min="0" max="12" step="0.5" value="0"><output id="coinOut" for="coinAt" aria-live="off">0p</output></div><p class="note" id="coinNote">Per coin. Nobody pays for them today.</p></div>
+      <fieldset class="seg proof">
+        <legend>Who measured the power?</legend>
+        <div class="track">
+          <label><input type="radio" name="proof" value="meter" checked><span>Outside meters</span></label>
+          <label><input type="radio" name="proof" value="file"><span>Only the owner</span></label>
+        </div>
+      </fieldset>
+    </div>
+    <div class="got">
+      <p class="big" id="coinFarms">Heat pays at 8 of 54 farms</p>
+      <p id="coinHere">Viking makes £229,500 a year, without needing the coins.</p>
+      <p class="big" id="payHead">9,471,186 test coins a year</p>
+      <p>No monetary value, not for sale</p>
+      <p class="note" id="payText">One coin for every 1.05 kWh of spare power spent. 1,031 MWh didn’t count, because the rule first needs ten days with nothing spare to compare with.</p>
+    </div>
+    <p class="note same">This uses the farm, machine and size you chose <a href="#place">in the simulator</a>, and changes the answer there too.</p>
+  </form>
   <div class="tablebox"><table class="rule worth">
-    <caption>What each price per coin would do</caption>
+    <caption>What each price per coin would do, 3 MW boiler</caption>
     <thead><tr><th scope="col">If each coin earned</th><th scope="col">Farms where heat pays</th></tr></thead>
     <tbody>
       <tr><th scope="row">Nothing, as today</th><td><b class="yes">8</b> of 54</td></tr>
@@ -177,7 +188,7 @@
     </tbody>
   </table></div>
   <p class="under">At the middle one of those 32 farms, a coin would have to earn 6.1p. The grid now pays that kind of farm about 8.6p to waste the same power. The coin is the proof such a buyer would need: outside meters saw that the power was spare and that it was really used.</p>
-  <p class="under">Nobody has agreed to pay this. It also depends on the rules letting a machine take over the grid’s payment, which is <a href="#limits">not settled</a>. <a href="#coinAt">Try a price in the simulator</a>.</p>
+  <p class="under">Nobody has agreed to pay this. It also depends on the rules letting a machine take over the grid’s payment, which is <a href="#limits">not settled</a>.</p>
 </section>
 
 <section class="find" id="coin">
@@ -229,7 +240,7 @@
       <li>Heat: £38 per MWh, £126 per kW<span>We used €45 and €150. Near the gas it replaces, <a href="https://ieefa.org/resources/eu-household-gas-prices-could-rise-further-2027">€43 on average</a> in early 2026. <a href="https://www.theclimatedrive.org/action-library/switch-to-industrial-electric-boilers">Boilers cost €150 to €200</a>.</span></li>
       <li>Bitcoin: £47 per MWh, £291 per kW<span><a href="https://ziven.io/bitcoin-mining/hashrate">Mining income on 24 December 2026</a> and a <a href="https://hashfloor.com/blog/antminer-s21-review-2026-secondary-market-value">used Antminer S21</a>.</span></li>
       <li>AI: £1,580 per MWh, £21,948 per kW<span><a href="https://getdeploying.com/gpus/nvidia-h100">Spot rental and server price</a> for H100 chips, rented out every hour they run.</span></li>
-      <li>Hydrogen: £130 per MWh, £1,504 per kW<span>German green hydrogen at <a href="https://brawlstreetjournal.substack.com/p/insulated-from-reality">about €256 per MWh</a>, after the losses in making it. Chinese equipment costs less than half as much.</span></li>
+      <li>Hydrogen: £130 per MWh, £1,504 per kW<span>German green hydrogen at <a href="https://brawlstreetjournal.substack.com/p/insulated-from-reality">about €256 per MWh</a>, after the losses in making it. This leaves out compressing, storing and moving it. Chinese equipment costs less than half as much.</span></li>
       <li>Battery: £438 per kW for four hours<span><a href="https://ember-energy.org/latest-insights/batteries-have-unlocked-the-era-of-anytime-solar/">$140 per kWh</a> in 2025.</span></li>
     </ul></div>
     <div><h3>Our own assumptions</h3><ul>
